@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T08:16:03+00:00",
+  "updatedAt": "2026-11-29T07:50:19+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -30,74 +30,74 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 59866.3711,
-      "lastDailyDate": "2026-11-27",
+      "lastPrice": 59321.4219,
+      "lastDailyDate": "2026-11-28",
       "lastWeeklyDate": "2026-11-16",
       "dailyBars": 3653,
-      "weeklyBars": 522,
+      "weeklyBars": 521,
       "daily": {
         "20": {
           "available": true,
-          "closedSma": 65145.4812,
-          "prevSum": 1228324.976562,
-          "from": "2026-11-08",
-          "to": "2026-11-27"
+          "closedSma": 64382.3199,
+          "prevSum": 1212423.25,
+          "from": "2026-11-09",
+          "to": "2026-11-28"
         },
         "50": {
           "available": true,
-          "closedSma": 74242.3475,
-          "prevSum": 3629571.054688,
-          "from": "2026-10-09",
-          "to": "2026-11-27"
+          "closedSma": 73777.8495,
+          "prevSum": 3605980.25,
+          "from": "2026-10-10",
+          "to": "2026-11-28"
         },
         "120": {
           "available": true,
-          "closedSma": 75167.7917,
-          "prevSum": 8957321.257812,
-          "from": "2026-07-31",
-          "to": "2026-11-27"
+          "closedSma": 75138.689,
+          "prevSum": 8953879.359375,
+          "from": "2026-08-01",
+          "to": "2026-11-28"
         },
         "150": {
           "available": true,
-          "closedSma": 72914.5322,
-          "prevSum": 10877176.078125,
-          "from": "2026-07-01",
-          "to": "2026-11-27"
+          "closedSma": 72909.9833,
+          "prevSum": 10875012.199219,
+          "from": "2026-07-02",
+          "to": "2026-11-28"
         },
         "200": {
           "available": true,
-          "closedSma": 71810.9282,
-          "prevSum": 14281708.15625,
-          "from": "2026-05-12",
-          "to": "2026-11-27"
+          "closedSma": 71705.1479,
+          "prevSum": 14261752.460938,
+          "from": "2026-05-13",
+          "to": "2026-11-28"
         },
         "300": {
           "available": true,
-          "closedSma": 71791.8159,
-          "prevSum": 21460570.316406,
-          "from": "2026-02-01",
-          "to": "2026-11-27"
+          "closedSma": 71732.9725,
+          "prevSum": 21441202.972656,
+          "from": "2026-02-02",
+          "to": "2026-11-28"
         },
         "333": {
           "available": true,
-          "closedSma": 73627.2138,
-          "prevSum": 24429432.066406,
-          "from": "2025-12-30",
-          "to": "2026-11-27"
+          "closedSma": 73539.8003,
+          "prevSum": 24401244.660156,
+          "from": "2025-12-31",
+          "to": "2026-11-28"
         },
         "350": {
           "available": true,
-          "closedSma": 74308.8672,
-          "prevSum": 25917804.824219,
-          "from": "2025-12-13",
-          "to": "2026-11-27"
+          "closedSma": 74220.3607,
+          "prevSum": 25888951.066406,
+          "from": "2025-12-14",
+          "to": "2026-11-28"
         },
         "365": {
           "available": true,
-          "closedSma": 74988.5218,
-          "prevSum": 27279891.191406,
-          "from": "2025-11-28",
-          "to": "2026-11-27"
+          "closedSma": 74901.9524,
+          "prevSum": 27248360.855469,
+          "from": "2025-11-29",
+          "to": "2026-11-28"
         }
       },
       "weekly": {
@@ -307,12 +307,12 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-11-27",
-    "zScore": 0.2199,
-    "btcClose": 59872.5,
-    "slope": 2.97025e-05,
+    "date": "2026-11-28",
+    "zScore": 0.2023,
+    "btcClose": 59317.99,
+    "slope": 3.06251e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 52469.82,
+    "realizedPrice": 52712.43,
     "historyLows": [
       {
         "label": "2015",
