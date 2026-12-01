@@ -1428,5 +1428,20 @@
     "fdso": 303.986,
     "capitalDataSource": "SEC XBRL API Fallback",
     "capitalDataDate": "2026-11-30"
+  },
+  {
+    "date": "2026-12-01",
+    "timestamp": "2026-12-01T05:20:35.907428+00:00",
+    "btc": 60608.92,
+    "mstr": 79.55,
+    "btcValueUsd": 51596672384.07,
+    "grossBpsUsd": 169.7337,
+    "netBpsUsd": 122.4223,
+    "btcPerShare": 0.0028004744,
+    "mnav": 0.6498,
+    "adso": 459.192,
+    "fdso": 303.986,
+    "capitalDataSource": "SEC XBRL API Fallback",
+    "capitalDataDate": "2026-12-01"
   }
 ]
