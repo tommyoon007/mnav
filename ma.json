@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T16:27:46+00:00",
+  "updatedAt": "2026-12-02T21:52:47+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -30,74 +30,74 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 59535.6602,
-      "lastDailyDate": "2026-11-30",
+      "lastPrice": 59621.582,
+      "lastDailyDate": "2026-12-01",
       "lastWeeklyDate": "2026-11-23",
       "dailyBars": 3652,
       "weeklyBars": 522,
       "daily": {
         "20": {
           "available": true,
-          "closedSma": 62909.9139,
-          "prevSum": 1184233.808594,
-          "from": "2026-11-11",
-          "to": "2026-11-30"
+          "closedSma": 62192.7695,
+          "prevSum": 1172512.421875,
+          "from": "2026-11-12",
+          "to": "2026-12-01"
         },
         "50": {
           "available": true,
-          "closedSma": 72835.9185,
-          "prevSum": 3560033.363281,
-          "from": "2026-10-12",
-          "to": "2026-11-30"
+          "closedSma": 72393.0989,
+          "prevSum": 3536559.820312,
+          "from": "2026-10-13",
+          "to": "2026-12-01"
         },
         "120": {
           "available": true,
-          "closedSma": 75082.4375,
-          "prevSum": 8946431.605469,
-          "from": "2026-08-03",
-          "to": "2026-11-30"
+          "closedSma": 75050.4432,
+          "prevSum": 8941997.234375,
+          "from": "2026-08-04",
+          "to": "2026-12-01"
         },
         "150": {
           "available": true,
-          "closedSma": 72879.7543,
-          "prevSum": 10868874.839844,
-          "from": "2026-07-04",
-          "to": "2026-11-30"
+          "closedSma": 72856.6428,
+          "prevSum": 10864948.539062,
+          "from": "2026-07-05",
+          "to": "2026-12-01"
         },
         "200": {
           "available": true,
-          "closedSma": 71500.9818,
-          "prevSum": 14221130.675781,
-          "from": "2026-05-15",
-          "to": "2026-11-30"
+          "closedSma": 71403.7613,
+          "prevSum": 14202620.820312,
+          "from": "2026-05-16",
+          "to": "2026-12-01"
         },
         "300": {
           "available": true,
-          "closedSma": 71616.8819,
-          "prevSum": 21412044.867188,
-          "from": "2026-02-04",
-          "to": "2026-11-30"
+          "closedSma": 71572.2215,
+          "prevSum": 21408964.351562,
+          "from": "2026-02-05",
+          "to": "2026-12-01"
         },
         "333": {
           "available": true,
-          "closedSma": 73369.3929,
-          "prevSum": 24342063.125,
-          "from": "2026-01-02",
-          "to": "2026-11-30"
+          "closedSma": 73278.3325,
+          "prevSum": 24311081.519531,
+          "from": "2026-01-03",
+          "to": "2026-12-01"
         },
         "350": {
           "available": true,
-          "closedSma": 74062.9327,
-          "prevSum": 25834182.445312,
-          "from": "2025-12-16",
-          "to": "2026-11-30"
+          "closedSma": 73982.2972,
+          "prevSum": 25807660.269531,
+          "from": "2025-12-17",
+          "to": "2026-12-01"
         },
         "365": {
           "available": true,
-          "closedSma": 74732.7717,
-          "prevSum": 27191140.117188,
-          "from": "2025-12-01",
-          "to": "2026-11-30"
+          "closedSma": 74659.6211,
+          "prevSum": 27159411.496094,
+          "from": "2025-12-02",
+          "to": "2026-12-01"
         }
       },
       "weekly": {
@@ -169,74 +169,74 @@
     "MSTR": {
       "name": "MSTR (Strategy)",
       "currency": "USD",
-      "lastPrice": 79.55,
-      "lastDailyDate": "2026-11-30",
+      "lastPrice": 85.39,
+      "lastDailyDate": "2026-12-01",
       "lastWeeklyDate": "2026-11-23",
       "dailyBars": 2512,
       "weeklyBars": 522,
       "daily": {
         "20": {
           "available": true,
-          "closedSma": 105.953,
-          "prevSum": 1988.300003,
-          "from": "2026-11-02",
-          "to": "2026-11-30"
+          "closedSma": 103.6845,
+          "prevSum": 1938.059998,
+          "from": "2026-11-03",
+          "to": "2026-12-01"
         },
         "50": {
           "available": true,
-          "closedSma": 133.3928,
-          "prevSum": 6501.139954,
-          "from": "2026-09-21",
-          "to": "2026-11-30"
+          "closedSma": 131.7306,
+          "prevSum": 6419.199951,
+          "from": "2026-09-22",
+          "to": "2026-12-01"
         },
         "120": {
           "available": true,
-          "closedSma": 119.0637,
-          "prevSum": 14172.289948,
-          "from": "2026-06-10",
-          "to": "2026-11-30"
+          "closedSma": 118.814,
+          "prevSum": 14137.529945,
+          "from": "2026-06-11",
+          "to": "2026-12-01"
         },
         "150": {
           "available": true,
-          "closedSma": 127.7,
-          "prevSum": 18989.289932,
-          "from": "2026-04-28",
-          "to": "2026-11-30"
+          "closedSma": 127.1645,
+          "prevSum": 18916.489929,
+          "from": "2026-04-29",
+          "to": "2026-12-01"
         },
         "200": {
           "available": true,
-          "closedSma": 130.4972,
-          "prevSum": 25965.559929,
-          "from": "2026-02-13",
-          "to": "2026-11-30"
+          "closedSma": 130.2547,
+          "prevSum": 25922.27993,
+          "from": "2026-02-17",
+          "to": "2026-12-01"
         },
         "300": {
           "available": true,
-          "closedSma": 158.3009,
-          "prevSum": 47154.330025,
-          "from": "2025-09-22",
-          "to": "2026-11-30"
+          "closedSma": 157.4657,
+          "prevSum": 46911.940025,
+          "from": "2025-09-23",
+          "to": "2026-12-01"
         },
         "333": {
           "available": true,
-          "closedSma": 177.4304,
-          "prevSum": 58708.870033,
-          "from": "2025-08-05",
-          "to": "2026-11-30"
+          "closedSma": 176.5593,
+          "prevSum": 58410.850029,
+          "from": "2025-08-06",
+          "to": "2026-12-01"
         },
         "350": {
           "available": true,
-          "closedSma": 189.086,
-          "prevSum": 65745.510017,
-          "from": "2025-07-11",
-          "to": "2026-11-30"
+          "closedSma": 188.0883,
+          "prevSum": 65379.880028,
+          "from": "2025-07-14",
+          "to": "2026-12-01"
         },
         "365": {
           "available": true,
-          "closedSma": 197.3577,
-          "prevSum": 71666.540016,
-          "from": "2025-06-18",
-          "to": "2026-11-30"
+          "closedSma": 196.5806,
+          "prevSum": 71382.230003,
+          "from": "2025-06-20",
+          "to": "2026-12-01"
         }
       },
       "weekly": {
@@ -307,12 +307,12 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-11-30",
-    "zScore": 0.2117,
-    "btcClose": 59539.14,
-    "slope": 2.94405e-05,
+    "date": "2026-12-01",
+    "zScore": 0.2161,
+    "btcClose": 59625.05,
+    "slope": 3.03503e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 52348.9,
+    "realizedPrice": 52504.76,
     "historyLows": [
       {
         "label": "2015",
