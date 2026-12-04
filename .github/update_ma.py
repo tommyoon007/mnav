@@ -32,9 +32,11 @@ SYMBOLS = [
 ]
 
 DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450]
-WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450]
+WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 500, 522]
 
 RANGE_YEARS = 10
+# 주봉 창을 10년에 딱 맞추면 확정 주봉이 521주만 남아 522주선을 못 채운다. 석 달치를 더 받아 둔다.
+WEEKLY_PAD_DAYS = 90
 TIMEOUT = 30
 RETRIES = 3
 
@@ -66,10 +68,10 @@ SESSION.headers.update(HEADERS)
 # YAHOO CHART
 # =========================================================
 
-def fetch_bars(symbol, interval):
+def fetch_bars(symbol, interval, pad_days=0):
     """Yahoo 차트 API 에서 봉 목록을 받아온다. [{ts, date, close}, ...] (오래된 순)"""
     now = int(time.time())
-    period1 = now - int(RANGE_YEARS * 365.25 * 86400)
+    period1 = now - int(RANGE_YEARS * 365.25 * 86400) - pad_days * 86400
     last_error = None
 
     for attempt in range(RETRIES):
@@ -187,7 +189,7 @@ def build_periods(closed_bars, periods):
 
 def build_symbol(symbol, name):
     daily_raw = fetch_bars(symbol, "1d")
-    weekly_raw = fetch_bars(symbol, "1wk")
+    weekly_raw = fetch_bars(symbol, "1wk", WEEKLY_PAD_DAYS)
 
     # 일봉: 진행 중인 오늘 봉은 확정 봉에서 제외
     today = datetime.now(timezone.utc).date()
