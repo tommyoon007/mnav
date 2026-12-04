@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T10:19:41+00:00",
+  "updatedAt": "2026-12-04T01:20:19+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -39,7 +39,7 @@
       "lastPrice": 58867.9922,
       "lastDailyDate": "2026-12-02",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 3653,
+      "dailyBars": 3652,
       "weeklyBars": 522,
       "daily": {
         "20": {
@@ -220,8 +220,8 @@
       "lastPrice": 83.97,
       "lastDailyDate": "2026-12-02",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 2513,
-      "weeklyBars": 522,
+      "dailyBars": 2512,
+      "weeklyBars": 521,
       "daily": {
         "20": {
           "available": true,
@@ -397,12 +397,12 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-02",
-    "zScore": 0.1934,
-    "btcClose": 58862.98,
-    "slope": 2.81919e-05,
+    "date": "2026-12-03",
+    "zScore": 0.0108,
+    "btcClose": 52758.53,
+    "slope": 2.96743e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 52004.25,
+    "realizedPrice": 52394.92,
     "historyLows": [
       {
         "label": "2015",
