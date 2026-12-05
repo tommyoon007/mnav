@@ -561,7 +561,7 @@
         var deltaPrice = dp ? Number(dp.deltaPrice) : NaN;
 
         if (!dp || !Number.isFinite(deltaPrice) || deltaPrice <= 0) {
-            if (deltaValEl) { deltaValEl.textContent = "—"; deltaValEl.style.color = "#e6edf3"; }
+            if (deltaValEl) { deltaValEl.textContent = "—"; deltaValEl.style.color = "#ff9f0a"; }
             if (deltaSubEl) {
                 deltaSubEl.textContent = state.maError ? "ma.json 을 불러오지 못했습니다."
                     : state.ma ? "ma.json 에 deltaPrice 데이터가 없습니다." : "ma.json 확인 중…";
@@ -572,7 +572,7 @@
         if (deltaValEl) {
             deltaValEl.textContent = fmtPrice(deltaPrice);
             // 현재가가 델타 프라이스(깊은 저평가 바닥) 아래면 초록으로 짚어 준다.
-            deltaValEl.style.color = Number.isFinite(livePrice) && livePrice <= deltaPrice ? "#3fb950" : "#e6edf3";
+            deltaValEl.style.color = Number.isFinite(livePrice) && livePrice <= deltaPrice ? "#3fb950" : "#ff9f0a";
             deltaValEl.title = dp.definition || "Delta Cap ÷ 유통량";
         }
         if (deltaSubEl) {
