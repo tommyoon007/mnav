@@ -615,7 +615,7 @@ def build_delta_price():
         "deltaPrice": round(delta_cap / supply, 2),
         "deltaCap": round(delta_cap, 2),
         "realizedCap": round(realized, 2),
-        "avgCap": round(avg_cap, 2),
+        "avgCapUsd": round(avg_cap, 2),
         "supply": round(supply, 2),
         "marketCap": round(history["marketCap"], 2),
         "days": days,
