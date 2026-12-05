@@ -613,6 +613,8 @@ def build_delta_price():
     return {
         "date": history["date"],
         "deltaPrice": round(delta_cap / supply, 2),
+        # 실현가격 = 실현시총액 ÷ 유통량 (Realized Price, 온체인 평균 매수단가)
+        "realizedPrice": round(realized / supply, 2),
         "deltaCap": round(delta_cap, 2),
         "realizedCap": round(realized, 2),
         "avgCapUsd": round(avg_cap, 2),
@@ -623,6 +625,7 @@ def build_delta_price():
             "Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액 평균) · "
             "Delta Price = Delta Cap ÷ 유통량"
         ),
+        "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
         "source": f"실현시총액 {realized_source} · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com",
     }
 
@@ -654,6 +657,12 @@ def main():
         delta_price = previous_delta_price()
         if delta_price:
             delta_price = dict(delta_price, carriedOver=True)
+            # 예전 ma.json 에 실현가격이 없으면 실현시총액·유통량으로 채워 둔다.
+            if (delta_price.get("realizedPrice") is None
+                    and delta_price.get("realizedCap") and delta_price.get("supply")):
+                delta_price["realizedPrice"] = round(
+                    float(delta_price["realizedCap"]) / float(delta_price["supply"]), 2
+                )
             print("  기존 ma.json 의 델타 프라이스 값을 유지합니다.")
 
     payload = {
@@ -723,6 +732,14 @@ def main():
             f"@ {delta_price.get('date')} / Delta Cap ${float(delta_price.get('deltaCap')):,.0f} "
             f"/ 유통량 {float(delta_price.get('supply')):,.0f} BTC"
         )
+        try:
+            print(
+                f"  실현가격: ${float(delta_price.get('realizedPrice')):,.2f} "
+                f"(실현시총액 ${float(delta_price.get('realizedCap')):,.0f} ÷ "
+                f"유통량 {float(delta_price.get('supply')):,.0f} BTC)"
+            )
+        except (TypeError, ValueError):
+            pass
 
 
 if __name__ == "__main__":

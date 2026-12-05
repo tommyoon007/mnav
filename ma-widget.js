@@ -403,6 +403,7 @@
             if (lowsEl) lowsEl.innerHTML = '<span class="mv-dot">—</span>';
             // MVRV 가 비어도 델타 프라이스는 따로 보여 준다.
             renderDeltaPrice(null);
+            renderRealizedPrice(null);
             return;
         }
 
@@ -488,6 +489,54 @@
         }
 
         renderDeltaPrice(livePrice);
+        renderRealizedPrice(livePrice);
+    }
+
+    // 실현가격 (Realized Price = 실현시총액 ÷ 유통량) — ma.json 의 deltaPrice.realizedPrice 를 쓴다.
+    function renderRealizedPrice(livePrice) {
+        var valEl = el("realizedPriceVal");
+        var subEl = el("realizedPriceSub");
+        if (!valEl && !subEl) return;
+
+        var dp = state.ma && state.ma.deltaPrice;
+        var realizedCap = dp ? Number(dp.realizedCap) : NaN;
+        var supply = dp ? Number(dp.supply) : NaN;
+        var price = dp ? Number(dp.realizedPrice) : NaN;
+
+        // 실현가격이 저장되기 전 ma.json 이면 실현시총액 ÷ 유통량으로 바로 계산한다.
+        if (!Number.isFinite(price) && Number.isFinite(realizedCap) && Number.isFinite(supply) && supply > 0) {
+            price = realizedCap / supply;
+        }
+
+        if (!dp || !Number.isFinite(price) || price <= 0) {
+            if (valEl) { valEl.textContent = "—"; valEl.style.color = "#e6edf3"; }
+            if (subEl) {
+                subEl.textContent = state.maError ? "ma.json 을 불러오지 못했습니다."
+                    : state.ma ? "ma.json 에 실현가격 데이터가 없습니다." : "ma.json 확인 중…";
+                subEl.style.color = "";
+            }
+            return;
+        }
+
+        if (valEl) {
+            valEl.textContent = fmtPrice(price);
+            // 현재가가 실현가격(온체인 평균 매수단가) 아래면 초록으로 짚어 준다.
+            valEl.style.color = Number.isFinite(livePrice) && livePrice <= price ? "#3fb950" : "#e6edf3";
+            valEl.title = dp.realizedDefinition || "Realized Price = 실현시총액 ÷ 유통량";
+        }
+        if (subEl) {
+            var bits = [];
+            if (Number.isFinite(livePrice) && livePrice > 0) {
+                var gap = ((livePrice - price) / price) * 100;
+                bits.push("현재가 대비 " + (gap > 0 ? "+" : "") + gap.toFixed(1) + "%");
+            }
+            bits.push("실현시총액 " + fmtUsdB(realizedCap) + " ÷ " +
+                (Number.isFinite(supply) ? supply.toLocaleString("en-US") : "—") + " BTC");
+            if (dp.date) bits.push(dp.date);
+            subEl.textContent = bits.join(" · ") + (dp.carriedOver ? " ⚠️" : "");
+            subEl.title = dp.realizedDefinition || "";
+            subEl.style.color = dp.carriedOver ? "#ff9f0a" : "";
+        }
     }
 
     // 델타 프라이스 (Delta Cap ÷ 유통량) — ma.json 의 deltaPrice 만 쓴다.
