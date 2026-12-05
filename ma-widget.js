@@ -476,6 +476,145 @@
         }
     }
 
+    // ── 😱 공포·탐욕 지수 카드 ────────────────────────────────
+    // ma.json 의 fearGreed (CoinMarketCap · Alternative.me 일별 값) 만 쓴다.
+    function fgColor(score) {
+        if (!Number.isFinite(score)) return "#8b949e";
+        if (score < 25) return "#ff4d4d";
+        if (score < 45) return "#ff9f0a";
+        if (score < 55) return "#8b949e";
+        if (score < 75) return "#58a6ff";
+        return "#3fb950";
+    }
+
+    function fmtDelta(delta) {
+        if (!Number.isFinite(delta)) return "—";
+        return (delta > 0 ? "+" : delta < 0 ? "−" : "±") + Math.abs(delta);
+    }
+
+    function fgSourceText(item, withDate) {
+        if (!item) return "—";
+        var parts = [];
+        if (item.label) parts.push(item.label);
+        if (Number.isFinite(Number(item.change))) {
+            parts.push("전일 " + (item.prev ? item.prev.score : "—") + " 대비 " + fmtDelta(Number(item.change)));
+        } else if (item.prev) {
+            parts.push("전일 " + item.prev.score);
+        }
+        if (withDate && item.date) parts.push(item.date + " 기준");
+        return parts.join(" · ");
+    }
+
+    function renderFearGreed() {
+        if (!el("fearGreedCard")) return;
+
+        var bigEl = el("fgCmcBig");
+        var bigSubEl = el("fgCmcSub");
+        var dateBadge = el("fgDateBadge");
+        var zoneBadge = el("fgZoneBadge");
+        var cmcValEl = el("fgCmcVal");
+        var cmcSubEl = el("fgCmcItemSub");
+        var altValEl = el("fgAltVal");
+        var altSubEl = el("fgAltSub");
+        var trendEl = el("fgTrend");
+        var trendSubEl = el("fgTrendSub");
+
+        var fg = state.ma && state.ma.fearGreed;
+        var cmc = fg && fg.cmc ? fg.cmc : null;
+        var alt = fg && fg.alternative ? fg.alternative : null;
+
+        if (!cmc && !alt) {
+            var message = state.maError
+                ? "ma.json 을 불러오지 못했습니다."
+                : state.ma ? "ma.json 에 fearGreed 데이터가 없습니다." : "ma.json 확인 중…";
+            if (dateBadge) { dateBadge.textContent = "공포·탐욕 지수 없음"; dateBadge.style.color = state.maError ? "#ff4d4d" : ""; }
+            if (zoneBadge) { zoneBadge.textContent = "—"; zoneBadge.style.color = ""; }
+            if (bigEl) bigEl.textContent = "—";
+            if (bigSubEl) bigSubEl.textContent = message;
+            if (cmcValEl) cmcValEl.textContent = "—";
+            if (cmcSubEl) cmcSubEl.textContent = "—";
+            if (altValEl) altValEl.textContent = "—";
+            if (altSubEl) altSubEl.textContent = "—";
+            if (trendEl) trendEl.textContent = "—";
+            if (trendSubEl) trendSubEl.textContent = "최근 흐름 없음";
+            return;
+        }
+
+        // 대표 수치: CoinMarketCap 우선 (한쪽만 있으면 있는 쪽)
+        var main = cmc || alt;
+        var mainScore = Number(main.score);
+        var mainName = cmc ? "CoinMarketCap" : "Alternative.me";
+
+        if (dateBadge) {
+            dateBadge.textContent = (main.date || "—") + " 기준" + (main.carriedOver ? " ⚠️" : "");
+            dateBadge.style.color = main.carriedOver ? "#ff9f0a" : "";
+            dateBadge.title = "ma.json 매일 갱신 · 데이터 " + (fg.source || "CoinMarketCap · Alternative.me");
+        }
+        if (zoneBadge) {
+            zoneBadge.textContent = main.label || "—";
+            zoneBadge.style.color = fgColor(mainScore);
+        }
+        if (bigEl) {
+            bigEl.textContent = Number.isFinite(mainScore) ? String(mainScore) : "—";
+            bigEl.style.color = fgColor(mainScore);
+        }
+        if (bigSubEl) {
+            bigSubEl.textContent = mainName + " " + fgSourceText(main, true) +
+                " · 0 극단적 공포 ~ 100 극단적 탐욕";
+        }
+
+        if (cmcValEl) {
+            var cmcScore = cmc ? Number(cmc.score) : NaN;
+            cmcValEl.textContent = cmc ? (Number.isFinite(cmcScore) ? String(cmcScore) : "—") : "—";
+            cmcValEl.style.color = fgColor(cmcScore);
+        }
+        if (cmcSubEl) {
+            if (cmc) {
+                var extras = [];
+                if (cmc.weekAgo) extras.push("1주 전 " + cmc.weekAgo.score);
+                if (cmc.monthAgo) extras.push("1달 전 " + cmc.monthAgo.score);
+                cmcSubEl.textContent = fgSourceText(cmc, false) + (extras.length ? " · " + extras.join(" · ") : "");
+            } else {
+                cmcSubEl.textContent = "이번 갱신에서 받지 못했습니다";
+            }
+        }
+
+        if (altValEl) {
+            var altScore = alt ? Number(alt.score) : NaN;
+            altValEl.textContent = alt ? (Number.isFinite(altScore) ? String(altScore) : "—") : "—";
+            altValEl.style.color = fgColor(altScore);
+        }
+        if (altSubEl) {
+            altSubEl.textContent = alt ? fgSourceText(alt, true) : "이번 갱신에서 받지 못했습니다";
+        }
+
+        if (trendEl) {
+            trendEl.textContent = "";
+            var last7 = cmc && Array.isArray(cmc.last7) ? cmc.last7 : [];
+            if (!last7.length) {
+                trendEl.textContent = "—";
+            } else {
+                last7.forEach(function (row) {
+                    var dot = document.createElement("span");
+                    var score = Number(row.score);
+                    dot.className = "mv-dot";
+                    dot.textContent = Number.isFinite(score) ? String(score) : "—";
+                    dot.style.color = fgColor(score);
+                    dot.title = (row.date || "—") + " · " + (Number.isFinite(score) ? score + "점" : "—");
+                    trendEl.appendChild(dot);
+                });
+            }
+        }
+        if (trendSubEl) {
+            var last7rows = cmc && Array.isArray(cmc.last7) ? cmc.last7 : [];
+            if (last7rows.length > 1) {
+                trendSubEl.textContent = last7rows[0].date + " ~ " + last7rows[last7rows.length - 1].date + " (오래된 순)";
+            } else {
+                trendSubEl.textContent = "최근 7일 점수";
+            }
+        }
+    }
+
     function renderBadge() {
         var badge = el("maUpdatedBadge");
         if (!badge) return;
@@ -503,12 +642,14 @@
             if (btcBody) btcBody.innerHTML = '<tr><td colspan="3" class="ma-loading">' + message + '</td></tr>';
             if (mstrBody) mstrBody.innerHTML = '<tr><td colspan="3" class="ma-loading">' + message + '</td></tr>';
             renderMvrv();
+            renderFearGreed();
             return;
         }
         renderBadge();
         renderSymbol("BTC-USD", "btc");
         renderSymbol("MSTR", "mstr");
         renderMvrv();
+        renderFearGreed();
     }
 
     // ── 주기 실행 ──────────────────────────────────────────

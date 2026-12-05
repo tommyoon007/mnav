@@ -57,6 +57,18 @@ MVRV_HISTORY_LOWS = [
     {"label": "2022", "z": -0.34},
 ]
 
+# 공포·탐욕 지수 (무료 공개 API) — 한쪽이 실패해도 다른 쪽·이평선 갱신은 계속한다.
+CMC_FNG_URL = "https://api.coinmarketcap.com/data-api/v3/fear-greed/chart"
+ALT_FNG_URL = "https://api.alternative.me/fng/?limit=2"
+FNG_TIMEOUT = 20
+FNG_LABELS = {
+    "extreme fear": "극단적 공포",
+    "fear": "공포",
+    "neutral": "중립",
+    "greed": "탐욕",
+    "extreme greed": "극단적 탐욕",
+}
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -323,6 +335,149 @@ def build_mvrv():
     return None
 
 
+# =========================================================
+# FEAR & GREED INDEX
+# =========================================================
+
+def fng_label(raw):
+    """영문 등급을 한국어로 바꾼다 (모르는 문구는 그대로)."""
+    key = str(raw or "").strip().lower()
+    return FNG_LABELS.get(key, str(raw or "—"))
+
+
+def fng_item(score, raw_name, stamp):
+    """(점수, 영문 등급, 유닉스 시각) → 카드용 항목."""
+    try:
+        value = int(round(float(score)))
+        timestamp = int(stamp)
+    except (TypeError, ValueError):
+        return None
+    return {
+        "score": value,
+        "label": fng_label(raw_name),
+        "raw": raw_name,
+        "date": datetime.fromtimestamp(timestamp, timezone.utc).date().isoformat(),
+    }
+
+
+def fetch_fng_cmc():
+    """CoinMarketCap 공포·탐욕 지수 (무료 공개 API). 최신값·전일·주전·월전·7일 흐름."""
+    now = int(time.time())
+    params = {
+        "start": now - 7 * 86400,
+        "end": now + 86400,
+    }
+    res = SESSION.get(CMC_FNG_URL, params=params, timeout=FNG_TIMEOUT)
+    res.raise_for_status()
+    payload = res.json()
+
+    data = payload.get("data") or {}
+    rows = data.get("dataList") or []
+    if not rows:
+        raise RuntimeError("CMC dataList 가 비었습니다")
+    rows = sorted(rows, key=lambda row: int(row.get("timestamp") or 0))
+
+    latest_row = rows[-1]
+    latest = fng_item(latest_row.get("score"), latest_row.get("name"), latest_row.get("timestamp"))
+    if latest is None:
+        raise RuntimeError("CMC 최신값이 없습니다")
+
+    history = data.get("historicalValues") or {}
+
+    def history_item(key):
+        node = history.get(key) or {}
+        return fng_item(node.get("score"), node.get("name"), node.get("timestamp"))
+
+    previous = history_item("yesterday")
+    last7 = []
+    for row in rows[-7:]:
+        item = fng_item(row.get("score"), row.get("name"), row.get("timestamp"))
+        if item:
+            last7.append({"date": item["date"], "score": item["score"]})
+
+    result = dict(latest)
+    result.update({
+        "prev": previous,
+        "weekAgo": history_item("lastWeek"),
+        "monthAgo": history_item("lastMonth"),
+        "yearlyHigh": history_item("yearlyHigh"),
+        "yearlyLow": history_item("yearlyLow"),
+        "last7": last7,
+        "source": "CoinMarketCap",
+    })
+    if previous and previous.get("score") is not None:
+        result["change"] = latest["score"] - previous["score"]
+    return result
+
+
+def fetch_fng_alternative():
+    """Alternative.me 공포·탐욕 지수 (무료 공개 API) — 최신값과 전일값."""
+    res = SESSION.get(ALT_FNG_URL, timeout=FNG_TIMEOUT)
+    res.raise_for_status()
+    payload = res.json()
+
+    rows = (payload.get("data") or [])[:2]
+    items = []
+    for row in rows:
+        item = fng_item(row.get("value"), row.get("value_classification"), row.get("timestamp"))
+        if item:
+            items.append(item)
+    if not items:
+        raise RuntimeError("Alternative.me 값이 없습니다")
+
+    latest = items[0]
+    previous = items[1] if len(items) > 1 else None
+
+    result = dict(latest)
+    result.update({"prev": previous, "source": "Alternative.me"})
+    if previous and previous.get("score") is not None:
+        result["change"] = latest["score"] - previous["score"]
+    return result
+
+
+def previous_fear_greed():
+    """기존 ma.json 의 fearGreed 를 읽어 둔다 (API 장애 시 마지막 정상값 유지용)."""
+    try:
+        data = json.loads(MA_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("fearGreed")
+    return value if isinstance(value, dict) else None
+
+
+def build_fear_greed():
+    """두 소스의 공포·탐욕 지수를 모아 fearGreed 객체를 만든다. 한쪽만 실패하면 그쪽만 기존값 유지."""
+    previous = previous_fear_greed() or {}
+    result = {
+        "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
+        "source": "CoinMarketCap · Alternative.me",
+    }
+
+    for key, fetcher in (("cmc", fetch_fng_cmc), ("alternative", fetch_fng_alternative)):
+        value = None
+        for attempt in range(1, RETRIES + 1):
+            try:
+                value = fetcher()
+                break
+            except Exception as error:  # noqa: BLE001 - 한 소스 실패가 전체를 막지 않는다
+                print(f"  WARNING: 공포·탐욕({key}) 실패 ({attempt}/{RETRIES}): {error}")
+                time.sleep(1.0 + attempt)
+
+        if value is None:
+            value = previous.get(key)
+            if value:
+                value = dict(value, carriedOver=True)
+                print(f"  기존 ma.json 의 공포·탐욕({key}) 값을 유지합니다.")
+
+        if value:
+            result[key] = value
+
+    if not result.get("cmc") and not result.get("alternative"):
+        return None
+    return result
+
+
 def main():
     generated_at = datetime.now(timezone.utc)
     symbols = {}
@@ -339,6 +494,9 @@ def main():
         if mvrv:
             mvrv = dict(mvrv, carriedOver=True)
             print("  기존 ma.json 의 MVRV Z-Score 값을 유지합니다.")
+
+    print("== 공포·탐욕 지수")
+    fear_greed = build_fear_greed()
 
     payload = {
         "updatedAt": generated_at.isoformat(timespec="seconds"),
@@ -358,6 +516,9 @@ def main():
 
     if mvrv:
         payload["mvrvZ"] = mvrv
+
+    if fear_greed:
+        payload["fearGreed"] = fear_greed
 
     MA_FILE.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
@@ -383,6 +544,17 @@ def main():
         except (TypeError, ValueError):
             summary = f"  MVRV Z: {mvrv.get('date')} {mvrv.get('zScore')}"
         print(summary)
+
+    if fear_greed:
+        for key, title in (("cmc", "CoinMarketCap"), ("alternative", "Alternative.me")):
+            item = fear_greed.get(key)
+            if not item:
+                print(f"  공포·탐욕 {title}: 없음")
+                continue
+            print(
+                f"  공포·탐욕 {title}: {item.get('score')} ({item.get('label')}) "
+                f"@ {item.get('date')} / 전일 {item.get('prev') and item['prev'].get('score')}"
+            )
 
 
 if __name__ == "__main__":
