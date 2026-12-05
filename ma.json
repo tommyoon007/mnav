@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T19:09:58+00:00",
+  "updatedAt": "2026-12-05T19:30:27+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -34,7 +34,7 @@
       450,
       480,
       500,
-      522
+      524
     ],
     "weeklyExtra": {
       "BTC-USD": [
@@ -251,11 +251,11 @@
           "from": "2017-05-01",
           "to": "2026-11-23"
         },
-        "522": {
+        "524": {
           "available": true,
-          "closedSma": 36935.1159,
-          "prevSum": 19279356.642822,
-          "from": "2016-11-28",
+          "closedSma": 36796.9343,
+          "prevSum": 19280862.549805,
+          "from": "2016-11-14",
           "to": "2026-11-23"
         },
         "580": {
@@ -481,11 +481,11 @@
           "from": "2017-05-01",
           "to": "2026-11-23"
         },
-        "522": {
+        "524": {
           "available": true,
-          "closedSma": 80.4029,
-          "prevSum": 41951.094077,
-          "from": "2016-11-28",
+          "closedSma": 80.1713,
+          "prevSum": 41990.073077,
+          "from": "2016-11-14",
           "to": "2026-11-23"
         }
       }
@@ -515,7 +515,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-05T19:09:59+00:00",
+    "updatedAt": "2026-12-05T19:30:27+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
