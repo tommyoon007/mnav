@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T19:09:31+00:00",
+  "updatedAt": "2026-12-05T19:09:58+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -515,7 +515,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-05T19:09:32+00:00",
+    "updatedAt": "2026-12-05T19:09:59+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
