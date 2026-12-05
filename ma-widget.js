@@ -15,8 +15,8 @@
 
     var DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450];
     var WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 500, 522];
-    // 580주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). MSTR 주봉은 기존 목록 그대로.
-    var BTC_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([580]);
+    // 580·600주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). MSTR 주봉은 기존 목록 그대로.
+    var BTC_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([580, 600]);
     var BTC_POLL_MS = 5000;        // BTC 실시간 시세 주기
     var LIVE_POLL_MS = 60000;      // live.json(MSTR 백업 · BTC 폴백) 확인 주기
     var MA_RELOAD_MS = 600000;     // ma.json 다시 읽는 주기 (10분)
@@ -358,6 +358,16 @@
         return (delta >= 0 ? "+" : "-") + fmtPrice(Math.abs(delta));
     }
 
+    // $648.38B 처럼 큰 금액을 짧게 쓴다.
+    function fmtUsdB(value) {
+        if (!Number.isFinite(value)) return "—";
+        var abs = Math.abs(value);
+        if (abs >= 1e12) return "$" + (value / 1e12).toFixed(2) + "T";
+        if (abs >= 1e9) return "$" + (value / 1e9).toFixed(2) + "B";
+        if (abs >= 1e6) return "$" + (value / 1e6).toFixed(2) + "M";
+        return fmtPrice(value);
+    }
+
     function renderMvrv() {
         if (!el("mvrvCard")) return;
 
@@ -391,6 +401,8 @@
             if (realizedEl) realizedEl.textContent = "—";
             if (realizedSubEl) realizedSubEl.textContent = "BTC가 이 가격이면 Z-Score 0";
             if (lowsEl) lowsEl.innerHTML = '<span class="mv-dot">—</span>';
+            // MVRV 가 비어도 델타 프라이스는 따로 보여 준다.
+            renderDeltaPrice(null);
             return;
         }
 
@@ -473,6 +485,46 @@
                 dot.title = (low.label || "—") + " 저점 Z-Score";
                 lowsEl.appendChild(dot);
             });
+        }
+
+        renderDeltaPrice(livePrice);
+    }
+
+    // 델타 프라이스 (Delta Cap ÷ 유통량) — ma.json 의 deltaPrice 만 쓴다.
+    function renderDeltaPrice(livePrice) {
+        var deltaValEl = el("deltaPriceVal");
+        var deltaSubEl = el("deltaPriceSub");
+        if (!deltaValEl && !deltaSubEl) return;
+
+        var dp = state.ma && state.ma.deltaPrice;
+        var deltaPrice = dp ? Number(dp.deltaPrice) : NaN;
+
+        if (!dp || !Number.isFinite(deltaPrice) || deltaPrice <= 0) {
+            if (deltaValEl) { deltaValEl.textContent = "—"; deltaValEl.style.color = "#e6edf3"; }
+            if (deltaSubEl) {
+                deltaSubEl.textContent = state.maError ? "ma.json 을 불러오지 못했습니다."
+                    : state.ma ? "ma.json 에 deltaPrice 데이터가 없습니다." : "ma.json 확인 중…";
+            }
+            return;
+        }
+
+        if (deltaValEl) {
+            deltaValEl.textContent = fmtPrice(deltaPrice);
+            // 현재가가 델타 프라이스(깊은 저평가 바닥) 아래면 초록으로 짚어 준다.
+            deltaValEl.style.color = Number.isFinite(livePrice) && livePrice <= deltaPrice ? "#3fb950" : "#e6edf3";
+            deltaValEl.title = dp.definition || "Delta Cap ÷ 유통량";
+        }
+        if (deltaSubEl) {
+            var bits = [];
+            if (Number.isFinite(livePrice) && livePrice > 0) {
+                bits.push("현재가 대비 " + fmtGap(((livePrice - deltaPrice) / deltaPrice) * 100));
+            }
+            bits.push("Delta Cap " + fmtUsdB(Number(dp.deltaCap)) + " ÷ " +
+                (Number.isFinite(Number(dp.supply)) ? Number(dp.supply).toLocaleString("en-US") : "—") + " BTC");
+            if (dp.date) bits.push(dp.date);
+            deltaSubEl.textContent = bits.join(" · ") + (dp.carriedOver ? " ⚠️" : "");
+            deltaSubEl.title = dp.definition || "";
+            deltaSubEl.style.color = dp.carriedOver ? "#ff9f0a" : "";
         }
     }
 

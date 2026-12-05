@@ -6,7 +6,7 @@ ma.html 이 실시간 가격으로 이동평균선을 다시 계산할 수 있�
 "확정된 봉" 기준의 재료만 저장한다.
 
 - Yahoo Finance 차트 API 에서 BTC-USD / MSTR 의 일봉(1d)·주봉(1wk) 10년치를 받아온다.
-  (BTC 주봉은 580주선 계산을 위해 12년치를 받는다 — Yahoo 가 주는 BTC-USD 최초 봉부터 내려온다)
+  (BTC 주봉은 580·600주선 계산을 위해 12년치를 받는다 — Yahoo 가 주는 BTC-USD 최초 봉부터 내려온다)
   (period1/period2 를 직접 지정하지 않으면 Yahoo 가 장기 구간에서 월봉으로 낮춰 버리므로 반드시 지정한다)
 - 기간(N)마다 확정 봉 N-1개의 종가 합(prevSum)과, 확정 봉만 쓴 N기간 SMA(closedSma)를 저장한다.
 - ma.html: 실시간 SMA = (prevSum + 실시간가) / N , 이격도 = (실시간가 - 실시간SMA) / 실시간SMA * 100
@@ -35,9 +35,9 @@ SYMBOLS = [
 DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450]
 WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 500, 522]
 
-# 580주선은 BTC-USD 에만 둔다. 580주(약 11.2년)를 채우려면 10년치로는 부족해서
+# 580·600주선은 BTC-USD 에만 둔다. 600주(약 11.5년)를 채우려면 10년치로는 부족해서
 # BTC 주봉만 더 긴 기간(12년 + 여유)을 받는다. MSTR 은 기존 10년 그대로다.
-SYMBOL_WEEKLY_PERIODS = {"BTC-USD": [580]}
+SYMBOL_WEEKLY_PERIODS = {"BTC-USD": [580, 600]}
 SYMBOL_WEEKLY_YEARS = {"BTC-USD": 12}
 
 RANGE_YEARS = 10
@@ -67,6 +67,24 @@ FNG_LABELS = {
     "neutral": "중립",
     "greed": "탐욕",
     "extreme greed": "극단적 탐욕",
+}
+
+# 델타 프라이스 (Delta Price, CoinGlass 정의) — 실패해도 이평선 갱신은 계속한다.
+#   Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액의 평균)
+#   Delta Price = Delta Cap ÷ 유통량
+# 실현시총액은 BGeometrics 무료 API(CoinGlass 와 같은 값)를 먼저 쓰고, 시간당 호출 한도에
+# 걸리면 MVRV 에 이미 쓰는 Explore21 로 대체한다. 유통량은 Blockchain.com 공개 API.
+DELTA_REALIZED_URL = "https://api.bitcoin-data.com/v1/realized-cap/last"
+DELTA_HISTORY_URL = "https://data.explore21.com/v1/metrics/bitcoin-realized-cap"
+DELTA_SUPPLY_URL = "https://api.blockchain.info/q/totalbc"
+DELTA_TIMEOUT = 20
+# 평균 시가총액 기준점 (2026-12-04 CoinGlass 화면: 실현시총액 $1,049,331,704,544.44
+#   − Delta Cap $648,378,458,441.888 = 평균 시가총액 $400,953,246,102.55, 2009-01-03 부터 6,545일)
+# 이후 날짜는 Explore21 일별 시가총액을 하루치씩 더해 평균을 굴린다.
+DELTA_SEED = {
+    "date": "2026-12-04",
+    "avgCapUsd": 400953246102.55,
+    "days": 6545,
 }
 
 HEADERS = {
@@ -478,6 +496,137 @@ def build_fear_greed():
     return result
 
 
+# =========================================================
+# 델타 프라이스 (Delta Cap ÷ 유통량)
+# =========================================================
+
+def previous_delta_price():
+    """기존 ma.json 의 deltaPrice 를 읽어 둔다 (API 장애 시 마지막 정상값 유지용)."""
+    try:
+        data = json.loads(MA_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("deltaPrice")
+    return value if isinstance(value, dict) and value.get("deltaPrice") is not None else None
+
+
+def fetch_delta_history():
+    """Explore21 의 일별 실현시총액·시가총액 (MVRV 와 같은 무료 소스). 마지막 행을 쓴다."""
+    res = SESSION.get(DELTA_HISTORY_URL, timeout=DELTA_TIMEOUT)
+    res.raise_for_status()
+    rows = [
+        row for row in (res.json().get("data") or [])
+        if row.get("realized_cap_usd") and row.get("market_cap_usd")
+    ]
+    if not rows:
+        raise RuntimeError("Explore21 실현시총액 행이 없습니다")
+    rows.sort(key=lambda row: str(row.get("date")))
+    latest = rows[-1]
+    return {
+        "date": str(latest["date"]),
+        "realizedCap": float(latest["realized_cap_usd"]),
+        "marketCap": float(latest["market_cap_usd"]),
+    }
+
+
+def fetch_bgeometrics_realized_cap():
+    """BGeometrics 의 최신 실현시총액 (CoinGlass 와 같은 값 계열)."""
+    res = SESSION.get(DELTA_REALIZED_URL, timeout=DELTA_TIMEOUT)
+    res.raise_for_status()
+    payload = res.json()
+    value = float(payload.get("realizedCap"))
+    if not value > 0:
+        raise RuntimeError("BGeometrics 실현시총액이 비었습니다")
+    return {
+        "date": str(payload.get("d") or ""),
+        "realizedCap": value,
+    }
+
+
+def fetch_circulating_supply():
+    """Blockchain.com 의 유통량(사토시) → BTC. CoinGlass 표기와 같은 소수점까지 나온다."""
+    res = SESSION.get(DELTA_SUPPLY_URL, timeout=DELTA_TIMEOUT)
+    res.raise_for_status()
+    supply = float(str(res.text).strip()) / 1e8
+    if not supply > 0:
+        raise RuntimeError("유통량이 0 입니다")
+    return supply
+
+
+def build_delta_price():
+    """실현시총액 − 평균 시가총액으로 Delta Cap·Delta Price 를 만든다. 실패하면 None."""
+    previous = previous_delta_price()
+
+    history = None
+    last_error = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            history = fetch_delta_history()
+            break
+        except Exception as error:  # noqa: BLE001 - 어떤 실패든 이평선 갱신은 계속한다
+            last_error = error
+            print(f"  WARNING: 델타 프라이스 Explore21 실패 ({attempt}/{RETRIES}): {error}")
+            time.sleep(1.0 + attempt)
+    if history is None:
+        print(f"  WARNING: 델타 프라이스 내역을 받지 못했습니다: {last_error}")
+        return None
+
+    # 실현시총액: BGeometrics(CoinGlass 와 같은 값) → Explore21 → 기존 ma.json 순서
+    realized = None
+    realized_source = "BGeometrics"
+    try:
+        bg = fetch_bgeometrics_realized_cap()
+        # 날짜가 다르면(지연 갱신) 평균 시가총액과 기준일을 맞출 수 있도록 Explore21 값을 쓴다.
+        if not bg["date"] or bg["date"] == history["date"]:
+            realized = bg["realizedCap"]
+    except Exception as error:  # noqa: BLE001 - 한도 초과·장애면 Explore21 값으로
+        print(f"  WARNING: 델타 프라이스 BGeometrics 실패: {error}")
+    if realized is None:
+        realized = history["realizedCap"]
+        realized_source = "Explore21"
+
+    supply = None
+    try:
+        supply = fetch_circulating_supply()
+    except Exception as error:  # noqa: BLE001 - 유통량 실패 시 기존 값을 쓴다
+        print(f"  WARNING: 델타 프라이스 유통량 실패: {error}")
+    if supply is None:
+        supply = float(previous.get("supply")) if previous and previous.get("supply") else None
+    if supply is None:
+        print("  WARNING: 델타 프라이스 유통량을 알 수 없습니다.")
+        return None
+
+    # 평균 시가총액: 기존 ma.json(또는 기준점)에서 날짜 차이만큼 굴린다.
+    base = previous if previous and previous.get("avgCapUsd") and previous.get("days") else DELTA_SEED
+    avg_cap = float(base["avgCapUsd"])
+    days = int(base["days"])
+    try:
+        gap = (datetime.fromisoformat(history["date"]).date()
+               - datetime.fromisoformat(str(base["date"])).date()).days
+    except (TypeError, ValueError):
+        gap = 1
+    if gap >= 1:
+        avg_cap = (avg_cap * days + history["marketCap"] * gap) / (days + gap)
+        days += gap
+
+    delta_cap = realized - avg_cap
+    return {
+        "date": history["date"],
+        "deltaPrice": round(delta_cap / supply, 2),
+        "deltaCap": round(delta_cap, 2),
+        "realizedCap": round(realized, 2),
+        "avgCap": round(avg_cap, 2),
+        "supply": round(supply, 2),
+        "marketCap": round(history["marketCap"], 2),
+        "days": days,
+        "definition": (
+            "Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액 평균) · "
+            "Delta Price = Delta Cap ÷ 유통량"
+        ),
+        "source": f"실현시총액 {realized_source} · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com",
+    }
+
+
 def main():
     generated_at = datetime.now(timezone.utc)
     symbols = {}
@@ -497,6 +646,15 @@ def main():
 
     print("== 공포·탐욕 지수")
     fear_greed = build_fear_greed()
+
+    print("== 델타 프라이스")
+    delta_price = build_delta_price()
+    if delta_price is None:
+        # 일시적인 API 장애로 카드가 비지 않도록 마지막 정상값을 그대로 쓴다.
+        delta_price = previous_delta_price()
+        if delta_price:
+            delta_price = dict(delta_price, carriedOver=True)
+            print("  기존 ma.json 의 델타 프라이스 값을 유지합니다.")
 
     payload = {
         "updatedAt": generated_at.isoformat(timespec="seconds"),
@@ -519,6 +677,9 @@ def main():
 
     if fear_greed:
         payload["fearGreed"] = fear_greed
+
+    if delta_price:
+        payload["deltaPrice"] = delta_price
 
     MA_FILE.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
@@ -555,6 +716,13 @@ def main():
                 f"  공포·탐욕 {title}: {item.get('score')} ({item.get('label')}) "
                 f"@ {item.get('date')} / 전일 {item.get('prev') and item['prev'].get('score')}"
             )
+
+    if delta_price:
+        print(
+            f"  델타 프라이스: ${float(delta_price.get('deltaPrice')):,.2f} "
+            f"@ {delta_price.get('date')} / Delta Cap ${float(delta_price.get('deltaCap')):,.0f} "
+            f"/ 유통량 {float(delta_price.get('supply')):,.0f} BTC"
+        )
 
 
 if __name__ == "__main__":
