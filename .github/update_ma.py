@@ -6,6 +6,7 @@ ma.html 이 실시간 가격으로 이동평균선을 다시 계산할 수 있�
 "확정된 봉" 기준의 재료만 저장한다.
 
 - Yahoo Finance 차트 API 에서 BTC-USD / MSTR 의 일봉(1d)·주봉(1wk) 10년치를 받아온다.
+  (BTC 주봉은 580주선 계산을 위해 12년치를 받는다 — Yahoo 가 주는 BTC-USD 최초 봉부터 내려온다)
   (period1/period2 를 직접 지정하지 않으면 Yahoo 가 장기 구간에서 월봉으로 낮춰 버리므로 반드시 지정한다)
 - 기간(N)마다 확정 봉 N-1개의 종가 합(prevSum)과, 확정 봉만 쓴 N기간 SMA(closedSma)를 저장한다.
 - ma.html: 실시간 SMA = (prevSum + 실시간가) / N , 이격도 = (실시간가 - 실시간SMA) / 실시간SMA * 100
@@ -33,6 +34,11 @@ SYMBOLS = [
 
 DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450]
 WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 500, 522]
+
+# 580주선은 BTC-USD 에만 둔다. 580주(약 11.2년)를 채우려면 10년치로는 부족해서
+# BTC 주봉만 더 긴 기간(12년 + 여유)을 받는다. MSTR 은 기존 10년 그대로다.
+SYMBOL_WEEKLY_PERIODS = {"BTC-USD": [580]}
+SYMBOL_WEEKLY_YEARS = {"BTC-USD": 12}
 
 RANGE_YEARS = 10
 # 주봉 창을 10년에 딱 맞추면 확정 주봉이 521주만 남아 522주선을 못 채운다. 석 달치를 더 받아 둔다.
@@ -68,10 +74,10 @@ SESSION.headers.update(HEADERS)
 # YAHOO CHART
 # =========================================================
 
-def fetch_bars(symbol, interval, pad_days=0):
+def fetch_bars(symbol, interval, pad_days=0, years=RANGE_YEARS):
     """Yahoo 차트 API 에서 봉 목록을 받아온다. [{ts, date, close}, ...] (오래된 순)"""
     now = int(time.time())
-    period1 = now - int(RANGE_YEARS * 365.25 * 86400) - pad_days * 86400
+    period1 = now - int(years * 365.25 * 86400) - pad_days * 86400
     last_error = None
 
     for attempt in range(RETRIES):
@@ -189,7 +195,11 @@ def build_periods(closed_bars, periods):
 
 def build_symbol(symbol, name):
     daily_raw = fetch_bars(symbol, "1d")
-    weekly_raw = fetch_bars(symbol, "1wk", WEEKLY_PAD_DAYS)
+    weekly_raw = fetch_bars(
+        symbol, "1wk", WEEKLY_PAD_DAYS,
+        SYMBOL_WEEKLY_YEARS.get(symbol, RANGE_YEARS),
+    )
+    weekly_periods = WEEKLY_PERIODS + SYMBOL_WEEKLY_PERIODS.get(symbol, [])
 
     # 일봉: 진행 중인 오늘 봉은 확정 봉에서 제외
     today = datetime.now(timezone.utc).date()
@@ -214,7 +224,7 @@ def build_symbol(symbol, name):
         "dailyBars": len(closed_daily),
         "weeklyBars": len(closed_weekly),
         "daily": build_periods(closed_daily, DAILY_PERIODS),
-        "weekly": build_periods(closed_weekly, WEEKLY_PERIODS),
+        "weekly": build_periods(closed_weekly, weekly_periods),
     }
 
 
@@ -332,7 +342,7 @@ def main():
 
     payload = {
         "updatedAt": generated_at.isoformat(timespec="seconds"),
-        "source": "Yahoo Finance chart API (1d / 1wk, 10년)",
+        "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
         "note": (
             "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. "
             "진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외."
@@ -340,6 +350,8 @@ def main():
         "periods": {
             "daily": DAILY_PERIODS,
             "weekly": WEEKLY_PERIODS,
+            # 종목별 추가 주봉 기간 (BTC-USD 전용 580주선)
+            "weeklyExtra": SYMBOL_WEEKLY_PERIODS,
         },
         "symbols": symbols,
     }

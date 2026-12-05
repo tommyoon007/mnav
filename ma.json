@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:13:59+00:00",
-  "source": "Yahoo Finance chart API (1d / 1wk, 10년)",
+  "updatedAt": "2026-12-05T13:47:21+00:00",
+  "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
     "daily": [
@@ -34,7 +34,12 @@
       450,
       500,
       522
-    ]
+    ],
+    "weeklyExtra": {
+      "BTC-USD": [
+        580
+      ]
+    }
   },
   "symbols": {
     "BTC-USD": {
@@ -43,8 +48,8 @@
       "lastPrice": 45358.2891,
       "lastDailyDate": "2026-12-04",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 3653,
-      "weeklyBars": 534,
+      "dailyBars": 3652,
+      "weeklyBars": 637,
       "daily": {
         "20": {
           "available": true,
@@ -242,6 +247,13 @@
           "closedSma": 36935.1159,
           "prevSum": 19279356.642822,
           "from": "2016-11-28",
+          "to": "2026-11-23"
+        },
+        "580": {
+          "available": true,
+          "closedSma": 33293.0916,
+          "prevSum": 19309709.42572,
+          "from": "2015-10-19",
           "to": "2026-11-23"
         }
       }

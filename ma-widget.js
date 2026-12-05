@@ -15,6 +15,8 @@
 
     var DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450];
     var WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 500, 522];
+    // 580주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). MSTR 주봉은 기존 목록 그대로.
+    var BTC_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([580]);
     var BTC_POLL_MS = 5000;        // BTC 실시간 시세 주기
     var LIVE_POLL_MS = 60000;      // live.json(MSTR 백업 · BTC 폴백) 확인 주기
     var MA_RELOAD_MS = 600000;     // ma.json 다시 읽는 주기 (10분)
@@ -250,7 +252,8 @@
         if (!data) return '<tr><td colspan="3" class="ma-loading">ma.json 에 데이터가 없습니다.</td></tr>';
 
         var block = data[kind] || {};
-        var periods = kind === "daily" ? DAILY_PERIODS : WEEKLY_PERIODS;
+        var periods = kind === "daily" ? DAILY_PERIODS
+            : (symbolKey === "BTC-USD" ? BTC_WEEKLY_PERIODS : WEEKLY_PERIODS);
         var unit = kind === "daily" ? "일" : "주";
 
         return periods.map(function (period) {
