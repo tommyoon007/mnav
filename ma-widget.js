@@ -368,6 +368,19 @@
         return fmtPrice(value);
     }
 
+    // 부제 끝의 날짜가 줄 끝에서 "2026-" / "12-04" 처럼 쪼개지지 않게 한 덩어리로 붙인다.
+    function setSubWithDate(node, text, date, carriedOver) {
+        if (!node) return;
+        function esc(value) {
+            return String(value == null ? "" : value)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        var html = esc(text);
+        if (date) html += (html ? " · " : "") + '<span style="white-space:nowrap">' + esc(date) + "</span>";
+        if (carriedOver) html += " ⚠️";
+        node.innerHTML = html;
+    }
+
     function renderMvrv() {
         if (!el("mvrvCard")) return;
 
@@ -532,8 +545,7 @@
             }
             bits.push("실현시총액 " + fmtUsdB(realizedCap) + " ÷ " +
                 (Number.isFinite(supply) ? supply.toLocaleString("en-US") : "—") + " BTC");
-            if (dp.date) bits.push(dp.date);
-            subEl.textContent = bits.join(" · ") + (dp.carriedOver ? " ⚠️" : "");
+            setSubWithDate(subEl, bits.join(" · "), dp.date, dp.carriedOver);
             subEl.title = dp.realizedDefinition || "";
             subEl.style.color = dp.carriedOver ? "#ff9f0a" : "";
         }
@@ -570,8 +582,7 @@
             }
             bits.push("Delta Cap " + fmtUsdB(Number(dp.deltaCap)) + " ÷ " +
                 (Number.isFinite(Number(dp.supply)) ? Number(dp.supply).toLocaleString("en-US") : "—") + " BTC");
-            if (dp.date) bits.push(dp.date);
-            deltaSubEl.textContent = bits.join(" · ") + (dp.carriedOver ? " ⚠️" : "");
+            setSubWithDate(deltaSubEl, bits.join(" · "), dp.date, dp.carriedOver);
             deltaSubEl.title = dp.definition || "";
             deltaSubEl.style.color = dp.carriedOver ? "#ff9f0a" : "";
         }
