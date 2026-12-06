@@ -86,6 +86,10 @@
         .mv-day { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; }
         .mv-day-z { font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.2; }
         .mv-day-date { font-size: 9px; color: #8b949e; font-variant-numeric: tabular-nums; line-height: 1.2; }
+        /* 좁은 화면에서는 5칸씩 6줄로 꽉 채워 마지막 줄이 늘어나지 않게 한다 */
+        @media (max-width: 520px) {
+            .mv-days { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body>
