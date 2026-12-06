@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-06T07:58:33+00:00",
-  "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
+  "updatedAt": "2026-12-06T17:20:20+00:00",
+  "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년 · MSTR 주봉 13년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
     "daily": [
@@ -35,7 +35,8 @@
       463,
       480,
       500,
-      524
+      524,
+      618
     ],
     "weeklyExtra": {
       "BTC-USD": [
@@ -51,7 +52,7 @@
       "lastPrice": 43018.3359,
       "lastDailyDate": "2026-12-05",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 3653,
+      "dailyBars": 3652,
       "weeklyBars": 637,
       "daily": {
         "20": {
@@ -266,6 +267,13 @@
           "from": "2016-11-14",
           "to": "2026-11-23"
         },
+        "618": {
+          "available": true,
+          "closedSma": 31261.1912,
+          "prevSum": 19319189.187759,
+          "from": "2015-01-26",
+          "to": "2026-11-23"
+        },
         "580": {
           "available": true,
           "closedSma": 33293.0916,
@@ -288,8 +296,8 @@
       "lastPrice": 64.4,
       "lastDailyDate": "2026-12-04",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 2514,
-      "weeklyBars": 534,
+      "dailyBars": 2513,
+      "weeklyBars": 690,
       "daily": {
         "20": {
           "available": true,
@@ -501,6 +509,13 @@
           "closedSma": 80.1713,
           "prevSum": 41990.073077,
           "from": "2016-11-14",
+          "to": "2026-11-23"
+        },
+        "618": {
+          "available": true,
+          "closedSma": 70.6905,
+          "prevSum": 43670.544068,
+          "from": "2015-01-26",
           "to": "2026-11-23"
         }
       }
@@ -893,11 +908,11 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-06T07:58:34+00:00",
+    "updatedAt": "2026-12-06T17:20:21+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
-      "score": 2,
+      "score": 3,
       "label": "극단적 공포",
       "raw": "Extreme fear",
       "date": "2026-12-06",
@@ -958,11 +973,11 @@
         },
         {
           "date": "2026-12-06",
-          "score": 2
+          "score": 3
         }
       ],
       "source": "CoinMarketCap",
-      "change": 0
+      "change": 1
     },
     "alternative": {
       "score": 8,
@@ -981,16 +996,16 @@
   },
   "deltaPrice": {
     "date": "2026-12-05",
-    "deltaPrice": 31862.57,
-    "realizedPrice": 51794.27,
-    "deltaCap": 641072592644.05,
-    "realizedCap": 1042096840923.88,
+    "deltaPrice": 31909.61,
+    "realizedPrice": 51841.3,
+    "deltaCap": 642018902702.16,
+    "realizedCap": 1043043150981.99,
     "avgCapUsd": 401024248279.83,
     "supply": 20119925.0,
     "marketCap": 865733498559.89,
     "days": 6546,
     "definition": "Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액 평균) · Delta Price = Delta Cap ÷ 유통량",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
-    "source": "실현시총액 Explore21 · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com"
+    "source": "실현시총액 BGeometrics · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com"
   }
 }
