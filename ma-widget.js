@@ -358,6 +358,63 @@
         return (delta >= 0 ? "+" : "-") + fmtPrice(Math.abs(delta));
     }
 
+    // Z-Score 구간 색 (카드 상단 추정치와 같은 기준)
+    function mvrvZColor(value) {
+        if (!Number.isFinite(value)) return "#8b949e";
+        if (value < 0) return "#3fb950";
+        if (value < 1) return "#58a6ff";
+        if (value < 3) return "#e6edf3";
+        return "#ff4d4d";
+    }
+
+    // ── 날짜별 Z-Score 30일 기록 (숫자만, 오래된 순) ──
+    function renderMvrvHistory(mvrv, box, sub) {
+        if (!box) return;
+
+        var showDays = Number(mvrv && mvrv.historyShowDays);
+        if (!Number.isFinite(showDays) || showDays <= 0) showDays = 30;
+        var history = Array.isArray(mvrv && mvrv.history) ? mvrv.history : [];
+        var shown = history.slice(-showDays);
+
+        box.textContent = "";
+        if (!shown.length) {
+            box.innerHTML = '<span class="mv-sub">날짜별 기록이 아직 없습니다.</span>';
+            if (sub) sub.textContent = "다음 ma.json 갱신 때 채워집니다.";
+            return;
+        }
+
+        shown.forEach(function (row, index) {
+            var value = Number(row.z);
+            var cell = document.createElement("span");
+            cell.className = "mv-day";
+
+            var zEl = document.createElement("span");
+            zEl.className = "mv-day-z";
+            zEl.textContent = fmtZ(value);
+            zEl.style.color = mvrvZColor(value);
+
+            var dateEl = document.createElement("span");
+            dateEl.className = "mv-day-date";
+            dateEl.textContent = String(row.date || "").slice(5);
+
+            cell.appendChild(zEl);
+            cell.appendChild(dateEl);
+
+            var prev = index > 0 ? Number(shown[index - 1].z) : NaN;
+            cell.title = (row.date || "—") + " · Z " + fmtZ(value) +
+                (Number.isFinite(prev) ? " · 전일 대비 " + fmtZ(value - prev) : "");
+            box.appendChild(cell);
+        });
+
+        if (sub) {
+            var first = shown[0];
+            var last = shown[shown.length - 1];
+            var change = Number(last.z) - Number(first.z);
+            sub.textContent = first.date + " ~ " + last.date + " · " + shown.length + "일 · 변동 " + fmtZ(change) +
+                (mvrv.carriedOver ? " ⚠️" : "");
+        }
+    }
+
     // $648.38B 처럼 큰 금액을 짧게 쓴다.
     function fmtUsdB(value) {
         if (!Number.isFinite(value)) return "—";
@@ -393,6 +450,8 @@
         var realizedEl = el("mvrvRealized");
         var realizedSubEl = el("mvrvRealizedSub");
         var lowsEl = el("mvrvLows");
+        var historyEl = el("mvrvHistory");
+        var historySubEl = el("mvrvHistorySub");
 
         var mvrv = state.ma && state.ma.mvrvZ;
         var zScore = mvrv ? Number(mvrv.zScore) : NaN;
@@ -414,6 +473,8 @@
             if (realizedEl) realizedEl.textContent = "—";
             if (realizedSubEl) realizedSubEl.textContent = "BTC가 이 가격이면 Z-Score 0";
             if (lowsEl) lowsEl.innerHTML = '<span class="mv-dot">—</span>';
+            if (historyEl) historyEl.textContent = "—";
+            if (historySubEl) historySubEl.textContent = "날짜별 확정치 · 오래된 순";
             // MVRV 가 비어도 델타 프라이스는 따로 보여 준다.
             renderDeltaPrice(null);
             renderRealizedPrice(null);
@@ -503,6 +564,7 @@
 
         renderDeltaPrice(livePrice);
         renderRealizedPrice(livePrice);
+        renderMvrvHistory(mvrv, historyEl, historySubEl);
     }
 
     // 실현가격 (Realized Price = 실현시총액 ÷ 유통량) — ma.json 의 deltaPrice.realizedPrice 를 쓴다.

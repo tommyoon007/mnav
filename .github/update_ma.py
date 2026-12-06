@@ -51,6 +51,10 @@ MVRV_URL = "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score"
 MVRV_TIMEOUT = 20
 MVRV_SLOPE_DAYS = 5
 MVRV_DEFAULT_SLOPE = 3.0e-5
+# 날짜별 Z-Score 를 ma.json 에 누적 보관한다 (화면에는 최근 30일만 숫자로 표시).
+# Explore21 이 전체 일봉 히스토리를 주므로 첫 실행부터 30일치를 채울 수 있다.
+MVRV_HISTORY_SHOW = 30
+MVRV_HISTORY_KEEP = 90
 MVRV_HISTORY_LOWS = [
     {"label": "2015", "z": -0.57},
     {"label": "2018", "z": -0.47},
@@ -305,6 +309,49 @@ def previous_mvrv():
     return value if isinstance(value, dict) and value.get("zScore") is not None else None
 
 
+def previous_mvrv_history():
+    """기존 ma.json 에 쌓아 둔 날짜별 Z-Score 기록을 읽는다 (API 가 빠뜨린 날 보존용)."""
+    try:
+        data = json.loads(MA_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    value = data.get("mvrvZ")
+    history = value.get("history") if isinstance(value, dict) else None
+    return history if isinstance(history, list) else []
+
+
+def build_mvrv_history(rows):
+    """API 일별 행과 기존 ma.json 기록을 날짜로 합쳐 최근 MVRV_HISTORY_KEEP일을 남긴다.
+
+    같은 날짜는 이번 API 값이 이긴다. API 가 하루를 비워도 기존 기록이 남아
+    날짜별 변동이 끊기지 않는다.
+    """
+    by_date = {}
+
+    for item in previous_mvrv_history():
+        if not isinstance(item, dict):
+            continue
+        try:
+            date = str(item.get("date") or "")
+            z_score = float(item.get("z"))
+        except (TypeError, ValueError):
+            continue
+        if date:
+            by_date[date] = round(z_score, 4)
+
+    for row in rows:
+        try:
+            date = str(row.get("date") or "")
+            z_score = float(row.get("mvrv_z_score"))
+        except (TypeError, ValueError):
+            continue
+        if date:
+            by_date[date] = round(z_score, 4)
+
+    ordered = [{"date": date, "z": by_date[date]} for date in sorted(by_date)]
+    return ordered[-MVRV_HISTORY_KEEP:]
+
+
 def build_mvrv():
     """Explore21 MVRV Z-Score 로 mvrvZ 객체를 만든다. 실패하면 None."""
     last_error = None
@@ -332,10 +379,15 @@ def build_mvrv():
             if used_default:
                 slope = MVRV_DEFAULT_SLOPE
 
+            history = build_mvrv_history(rows)
+
             return {
                 "date": str(latest["date"]),
                 "zScore": round(z_score, 4),
                 "btcClose": round(btc_close, 2),
+                # 날짜별 Z-Score (오래된 순, 최근 90일 보관 — 화면에는 최근 30일)
+                "history": history,
+                "historyShowDays": MVRV_HISTORY_SHOW,
                 # 실시간 BTC 가격 1달러당 Z-Score 변화량 (dZ/dBTC)
                 "slope": float(f"{slope:.6g}"),
                 "slopeBasis": "기본값" if used_default else f"최근 {MVRV_SLOPE_DAYS}일 회귀",
@@ -704,6 +756,10 @@ def main():
             f"SMA365D ${sample.get('closedSma', float('nan')):,.2f} / "
             f"SMA365W ${weekly_sample.get('closedSma', float('nan')):,.2f}"
         )
+
+    if mvrv:
+        history = mvrv.get("history") or []
+        print(f"  MVRV 기록: {len(history)}일 보관" + (f" ({history[0]['date']} ~ {history[-1]['date']})" if history else ""))
 
     if mvrv:
         try:

@@ -80,6 +80,12 @@
         .mv-zone-low { color: #58a6ff; border-color: #1f4f7a; }
         .mv-zone-mid { color: #8b949e; border-color: #30363d; }
         .mv-zone-hot { color: #ff4d4d; border-color: #7a1f1f; }
+        /* 날짜별 Z-Score 30일 숫자 기록 (차트 없이 숫자만) */
+        .mv-history { margin-top: 12px; }
+        .mv-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; margin-top: 6px; }
+        .mv-day { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px; border-radius: 6px; border: 1px solid #30363d; background: #0d1117; }
+        .mv-day-z { font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .mv-day-date { font-size: 9px; color: #8b949e; font-variant-numeric: tabular-nums; line-height: 1.2; }
     </style>
 </head>
 <body>
@@ -304,8 +310,14 @@
             </div>
         </div>
 
+        <div class="mv-item mv-history">
+            <div class="mv-label">최근 30일 Z-Score</div>
+            <div class="mv-days" id="mvrvHistory">—</div>
+            <div class="mv-sub" id="mvrvHistorySub">날짜별 확정치 · 오래된 순</div>
+        </div>
+
         <div class="ma-note">
-            Z-Score = (시가총액 − 실현시총액) ÷ 시가총액 표준편차 · 실시간 추정치 = 확정 Z + 기울기 × (실시간가 − 확정가) · 기울기 = 최근 5일 회귀(dZ/dBTC) · 데이터 Explore21 (CC BY 4.0) · ma.json은 매일, BTC 현재가는 5초마다 갱신
+            Z-Score = (시가총액 − 실현시총액) ÷ 시가총액 표준편차 · 실시간 추정치 = 확정 Z + 기울기 × (실시간가 − 확정가) · 기울기 = 최근 5일 회귀(dZ/dBTC) · 날짜별 기록은 ma.json에 90일 누적 · 데이터 Explore21 (CC BY 4.0) · ma.json은 매일, BTC 현재가는 5초마다 갱신
         </div>
     </div>
 
