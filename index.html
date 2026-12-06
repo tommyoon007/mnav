@@ -226,7 +226,7 @@
 
     <div class="card" id="maCard">
         <div class="ma-head-row">
-            <div class="card-title" style="margin-bottom:0;">📊 이동평균선 (BTC · MSTR)</div>
+            <div class="card-title" style="margin-bottom:0;">📊 이동평균선 (BTC)</div>
             <div class="ma-head-tags">
                 <span class="badge" id="maUpdatedBadge">ma.json 확인 중…</span>
                 <a class="badge" href="ma.html" target="_blank" rel="noopener">전체 화면 ↗</a>
@@ -249,26 +249,10 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="ma-block">
-                <div class="ma-sym-row">
-                    <div class="ma-sym-name">🏢 MSTR <span class="ma-tag" id="maMstrSource">확인 중</span></div>
-                    <div class="ma-sym-price" id="maMstrPrice">—</div>
-                </div>
-                <div class="ma-sym-sub" id="maMstrSub">시세를 확인하는 중입니다.</div>
-                <table class="ma-table">
-                    <thead>
-                        <tr><th class="ma-l">기간</th><th>이평선</th><th class="ma-r">이격도</th></tr>
-                    </thead>
-                    <tbody id="maMstrBody">
-                        <tr><td colspan="3" class="ma-loading">불러오는 중…</td></tr>
-                    </tbody>
-                </table>
-            </div>
         </div>
 
         <div class="ma-note">
-            이평선 = (확정 종가 N-1개 합 + 현재가) ÷ N · 이격도 = (현재가 − 이평선) ÷ 이평선 × 100 · 일봉은 오늘 봉, 주봉은 이번 주 봉을 빼고 현재가로 계산 · ma.json은 매일, BTC 현재가는 5초마다 갱신
+            이평선 = (확정 종가 N-1개 합 + 현재가) ÷ N · 이격도 = (현재가 − 이평선) ÷ 이평선 × 100 · 주봉은 이번 주 봉을 빼고 현재가로 계산 · ma.json은 매일, BTC 현재가는 5초마다 갱신
         </div>
     </div>
 

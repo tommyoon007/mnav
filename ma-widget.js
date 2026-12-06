@@ -2,8 +2,8 @@
    이동평균선 카드 (index.html 안에 붙는 인라인 위젯)
    - ma.json : 워크플로가 매일 갱신하는 확정 봉 종가 합(prevSum) + 확정 SMA
    - 현재가   : BTC는 브라우저에서 5초마다 직접 조회(Coinbase → Binance → CoinGecko
-                → live.json → ma.json 마지막 종가), MSTR은 대시보드 입력칸(#mstrPrice)
-                → live.json → ma.json 마지막 종가 순서로 사용
+                → live.json → ma.json 마지막 종가) 순서로 사용
+   - 이평선은 BTC 주봉만 표시한다 (BTC 일봉선·MSTR 이평선은 2026-12-07 사용자 요청으로 제거)
    - script.js 는 건드리지 않는다. 전역 이름이 겹치지 않도록 IIFE 안에서만 동작하고,
      DOM id/class 는 ma- 접두사만 쓴다.
    ============================================================ */
@@ -13,13 +13,12 @@
     var card = document.getElementById("maCard");
     if (!card) return;
 
-    var DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450];
-    var WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 463, 480, 500, 524];
-    // 580·600주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). 607·618주선은 BTC·MSTR 공통.
+    // BTC 주봉선만 표시한다 (BTC 일봉선·MSTR 이평선은 2026-12-07 사용자 요청으로 제거).
+    var WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 433, 450, 463, 480, 500, 524];
+    // 580·600주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). 607·618주선도 함께.
     var BTC_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([580, 600, 607, 618]);
-    var MSTR_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([607, 618]);
     var BTC_POLL_MS = 5000;        // BTC 실시간 시세 주기
-    var LIVE_POLL_MS = 60000;      // live.json(MSTR 백업 · BTC 폴백) 확인 주기
+    var LIVE_POLL_MS = 60000;      // live.json(BTC 폴백) 확인 주기
     var MA_RELOAD_MS = 600000;     // ma.json 다시 읽는 주기 (10분)
     var STALE_HOURS = 48;
 
@@ -131,7 +130,7 @@
         render();
     }
 
-    // ── live.json (MSTR 현재가 · BTC 폴백) ───────────────────
+    // ── live.json (BTC 폴백) ────────────────────────────────
     async function loadLive() {
         try {
             var res = await fetchTimeout("live.json?_=" + Date.now(), 6000);
@@ -205,41 +204,26 @@
         }
     }
 
-    // ── 현재가 결정 ──────────────────────────────────────────
+    // ── 현재가 결정 ────────────────────────────────────────
     function quoteFor(symbolKey, prefix) {
         var data = (state.ma && state.ma.symbols && state.ma.symbols[symbolKey]) || {};
         var auto = autoSyncOn();
 
-        if (prefix === "btc") {
-            if (!auto) {
-                var manual = inputNumber("btcPrice");
-                if (manual) return { price: manual, source: "입력", kind: "manual" };
-            }
-            if (Number.isFinite(state.btcPrice) && state.btcPrice > 0) {
-                return {
-                    price: state.btcPrice,
-                    source: state.btcSource || "실시간",
-                    kind: state.btcSource === "live.json" ? "fallback" : "live"
-                };
-            }
-            var fromInput = inputNumber("btcPrice");
-            if (fromInput) return { price: fromInput, source: "실시간", kind: "live" };
-            if (state.live && Number(state.live.btcPrice) > 0) {
-                return { price: Number(state.live.btcPrice), source: "live.json", kind: "fallback" };
-            }
-            if (Number.isFinite(data.lastPrice)) {
-                return { price: data.lastPrice, source: "종가", kind: "closed" };
-            }
-            return { price: null, source: "—", kind: "none" };
+        if (!auto) {
+            var manual = inputNumber("btcPrice");
+            if (manual) return { price: manual, source: "입력", kind: "manual" };
         }
-
-        // MSTR: 대시보드 입력칸(script.js가 실시간으로 채움) → live.json → 마지막 종가
-        var typed = inputNumber("mstrPrice");
-        if (typed) {
-            return { price: typed, source: auto ? "실시간" : "입력", kind: auto ? "live" : "manual" };
+        if (Number.isFinite(state.btcPrice) && state.btcPrice > 0) {
+            return {
+                price: state.btcPrice,
+                source: state.btcSource || "실시간",
+                kind: state.btcSource === "live.json" ? "fallback" : "live"
+            };
         }
-        if (state.live && Number(state.live.mstrPrice) > 0) {
-            return { price: Number(state.live.mstrPrice), source: "live.json", kind: "fallback" };
+        var fromInput = inputNumber("btcPrice");
+        if (fromInput) return { price: fromInput, source: "실시간", kind: "live" };
+        if (state.live && Number(state.live.btcPrice) > 0) {
+            return { price: Number(state.live.btcPrice), source: "live.json", kind: "fallback" };
         }
         if (Number.isFinite(data.lastPrice)) {
             return { price: data.lastPrice, source: "종가", kind: "closed" };
@@ -248,14 +232,13 @@
     }
 
     // ── 렌더링 ─────────────────────────────────────────────
-    function rowsHtml(symbolKey, kind, price) {
-        var data = state.ma && state.ma.symbols ? state.ma.symbols[symbolKey] : null;
+    function rowsHtml(price) {
+        var data = state.ma && state.ma.symbols ? state.ma.symbols["BTC-USD"] : null;
         if (!data) return '<tr><td colspan="3" class="ma-loading">ma.json 에 데이터가 없습니다.</td></tr>';
 
-        var block = data[kind] || {};
-        var periods = kind === "daily" ? DAILY_PERIODS
-            : (symbolKey === "BTC-USD" ? BTC_WEEKLY_PERIODS : MSTR_WEEKLY_PERIODS);
-        var unit = kind === "daily" ? "일" : "주";
+        var block = data.weekly || {};
+        var periods = BTC_WEEKLY_PERIODS;
+        var unit = "주";
 
         return periods.map(function (period) {
             var cell = block[String(period)];
@@ -273,20 +256,21 @@
         }).join("");
     }
 
-    function renderSymbol(symbolKey, prefix) {
-        var body = el(prefix === "btc" ? "maBtcBody" : "maMstrBody");
-        var priceEl = el(prefix === "btc" ? "maBtcPrice" : "maMstrPrice");
-        var tagEl = el(prefix === "btc" ? "maBtcSource" : "maMstrSource");
-        var subEl = el(prefix === "btc" ? "maBtcSub" : "maMstrSub");
+    // BTC 주봉 이평선만 그린다 (BTC 일봉선·MSTR 이평선은 2026-12-07 사용자 요청으로 제거).
+    function renderSymbol() {
+        var body = el("maBtcBody");
+        var priceEl = el("maBtcPrice");
+        var tagEl = el("maBtcSource");
+        var subEl = el("maBtcSub");
 
-        var data = state.ma && state.ma.symbols ? state.ma.symbols[symbolKey] : null;
+        var data = state.ma && state.ma.symbols ? state.ma.symbols["BTC-USD"] : null;
         if (!data) {
             if (body) body.innerHTML = '<tr><td colspan="3" class="ma-loading">ma.json 을 불러오지 못했습니다.</td></tr>';
             if (priceEl) priceEl.textContent = "—";
             return;
         }
 
-        var quote = quoteFor(symbolKey, prefix);
+        var quote = quoteFor("BTC-USD");
 
         if (priceEl) priceEl.textContent = Number.isFinite(quote.price) ? fmtPrice(quote.price) : "—";
 
@@ -297,37 +281,21 @@
         }
 
         if (subEl) {
-            if (prefix === "btc") {
-                if (quote.kind === "live") {
-                    subEl.textContent = quote.source + " 실시간 · " + fmtKst(state.btcAt) + " KST · " + (BTC_POLL_MS / 1000) + "초마다 갱신";
-                } else if (quote.kind === "manual") {
-                    subEl.textContent = "대시보드 입력값 기준 (자동 동기화 OFF)";
-                } else if (quote.kind === "fallback") {
-                    subEl.textContent = "실시간 연결 끊김 · live.json " + fmtKst(state.live && state.live.updatedAt, true) + " KST 값";
-                } else {
-                    subEl.textContent = "실시간 연결 전 · " + (data.lastDailyDate || "—") + " 종가 기준";
-                }
+            if (quote.kind === "live") {
+                subEl.textContent = quote.source + " 실시간 · " + fmtKst(state.btcAt) + " KST · " + (BTC_POLL_MS / 1000) + "초마다 갱신";
+            } else if (quote.kind === "manual") {
+                subEl.textContent = "대시보드 입력값 기준 (자동 동기화 OFF)";
+            } else if (quote.kind === "fallback") {
+                subEl.textContent = "실시간 연결 끊김 · live.json " + fmtKst(state.live && state.live.updatedAt, true) + " KST 값";
             } else {
-                if (quote.kind === "live") {
-                    subEl.textContent = "대시보드 실시간 시세 · 자동 동기화 중";
-                } else if (quote.kind === "manual") {
-                    subEl.textContent = "대시보드 입력값 기준 (자동 동기화 OFF)";
-                } else if (quote.kind === "fallback") {
-                    var live = state.live || {};
-                    subEl.textContent = "live.json " + fmtKst(live.updatedAt, true) + " KST 갱신" +
-                        (live.mstrSession ? " · " + live.mstrSession : "");
-                } else {
-                    subEl.textContent = (data.lastDailyDate || "—") + " 종가 기준";
-                }
+                subEl.textContent = "실시간 연결 전 · " + (data.lastDailyDate || "—") + " 종가 기준";
             }
         }
 
         if (body) {
             body.innerHTML =
-                '<tr class="ma-group"><td colspan="3">일봉 SMA<span>실시간가 반영</span></td></tr>' +
-                rowsHtml(symbolKey, "daily", quote.price) +
                 '<tr class="ma-group"><td colspan="3">주봉 SMA<span>주 마감 종가 기준</span></td></tr>' +
-                rowsHtml(symbolKey, "weekly", quote.price);
+                rowsHtml(quote.price);
         }
     }
 
@@ -804,25 +772,21 @@
             (age !== null ? " · " + fmtAge(age) : "") + (stale ? " ⚠️" : "");
         badge.style.color = stale ? "#ff9f0a" : "";
         var btc = state.ma.symbols["BTC-USD"] || {};
-        var mstr = state.ma.symbols["MSTR"] || {};
-        badge.title = "확정 일봉: BTC " + (btc.lastDailyDate || "—") + " / MSTR " + (mstr.lastDailyDate || "—");
+        badge.title = "확정 일봉: BTC " + (btc.lastDailyDate || "—");
     }
 
     function render() {
         if (!state.ma) {
             renderBadge();
             var btcBody = el("maBtcBody");
-            var mstrBody = el("maMstrBody");
             var message = state.maError ? "ma.json 을 불러오지 못했습니다." : "불러오는 중…";
             if (btcBody) btcBody.innerHTML = '<tr><td colspan="3" class="ma-loading">' + message + '</td></tr>';
-            if (mstrBody) mstrBody.innerHTML = '<tr><td colspan="3" class="ma-loading">' + message + '</td></tr>';
             renderMvrv();
             renderFearGreed();
             return;
         }
         renderBadge();
-        renderSymbol("BTC-USD", "btc");
-        renderSymbol("MSTR", "mstr");
+        renderSymbol();
         renderMvrv();
         renderFearGreed();
     }
@@ -851,7 +815,7 @@
         });
 
         // 입력칸을 직접 고치거나(수동 모드) 자동 동기화를 다시 켜면 바로 반영한다.
-        ["btcPrice", "mstrPrice", "autoSyncToggle"].forEach(function (id) {
+        ["btcPrice", "autoSyncToggle"].forEach(function (id) {
             var node = el(id);
             if (!node) return;
             node.addEventListener(node.type === "checkbox" ? "change" : "input", function () {

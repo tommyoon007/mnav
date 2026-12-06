@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#121212">
-    <title>이동평균선 (BTC · MSTR) | mnav</title>
+    <title>이동평균선 (BTC) | mnav</title>
     <style>
         * { -webkit-tap-highlight-color: transparent; }
         body { background-color: #121212; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; }
@@ -52,7 +52,7 @@
         <div class="header-row">
             <div>
                 <h2 style="margin:0 0 6px 0; letter-spacing: -0.5px;">📊 이동평균선</h2>
-                <p style="margin:0; font-size:13px; color:#aaa;">BTC · MSTR 일봉/주봉 SMA와 이격도</p>
+                <p style="margin:0; font-size:13px; color:#aaa;">BTC 주봉 SMA와 이격도</p>
             </div>
             <div style="display:flex; gap:6px;">
                 <button class="tf-btn" id="refreshBtn" onclick="refreshAll()">🔄 새로고침</button>
@@ -84,36 +84,15 @@
         </div>
         <div class="price-sub" id="btcPriceSub">실시간 시세를 기다리는 중입니다.</div>
 
-        <div class="tf-title">일봉 SMA <span class="tf-sub">실시간가 반영</span></div>
-        <div class="ma-head"><span>기간</span><span>이평선 가격</span><span class="r">이격도</span></div>
-        <div id="btcDaily"><div class="loading">불러오는 중...</div></div>
-
         <div class="tf-title">주봉 SMA <span class="tf-sub">주 마감 종가 기준</span></div>
         <div class="ma-head"><span>기간</span><span>이평선 가격</span><span class="r">이격도</span></div>
         <div id="btcWeekly"><div class="loading">불러오는 중...</div></div>
     </div>
 
     <div class="card">
-        <div class="card-title">🏢 MSTR (Strategy)</div>
-        <div class="price-row">
-            <span class="price-main" id="mstrPrice">—</span>
-            <span class="price-tag" id="mstrSourceTag">연결 중</span>
-        </div>
-        <div class="price-sub" id="mstrPriceSub">시세를 기다리는 중입니다.</div>
-
-        <div class="tf-title">일봉 SMA <span class="tf-sub">실시간가 반영</span></div>
-        <div class="ma-head"><span>기간</span><span>이평선 가격</span><span class="r">이격도</span></div>
-        <div id="mstrDaily"><div class="loading">불러오는 중...</div></div>
-
-        <div class="tf-title">주봉 SMA <span class="tf-sub">주 마감 종가 기준</span></div>
-        <div class="ma-head"><span>기간</span><span>이평선 가격</span><span class="r">이격도</span></div>
-        <div id="mstrWeekly"><div class="loading">불러오는 중...</div></div>
-    </div>
-
-    <div class="card">
         <div class="note" id="methodNote">
             · 이평선 가격 = (확정 종가 N-1개 합 + 현재가) ÷ N · 이격도 = (현재가 − 이평선) ÷ 이평선 × 100<br>
-            · 일봉은 오늘 진행 중인 봉, 주봉은 이번 주 진행 중인 봉을 빼고 그 자리에 현재가를 넣어 계산합니다.<br>
+            · 주봉은 이번 주 진행 중인 봉을 빼고 그 자리에 현재가를 넣어 계산합니다.<br>
             · 주봉은 ISO 주(월~일) 마지막 거래일 종가를 그 주의 종가로 씁니다.
         </div>
     </div>
@@ -121,12 +100,11 @@
     <script>
         // ── 설정 ────────────────────────────────────────────────
         // 과거 마감 종가 합은 ma.json(워크플로가 매일 갱신), 현재가는 브라우저가 직접 받아온다.
+        // BTC 주봉선만 표시한다 (BTC 일봉선·MSTR 이평선은 2026-12-07 사용자 요청으로 제거).
         const PERIODS = {
-            daily: [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450],
-            weekly: [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 463, 480, 500, 524]
+            weekly: [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 433, 450, 463, 480, 500, 524]
         };
-        const BTC_WEEKLY_PERIODS = PERIODS.weekly.concat([580, 600, 607, 618]); // 580·600주선은 BTC 전용 · 607·618주선은 공통
-        const MSTR_WEEKLY_PERIODS = PERIODS.weekly.concat([607, 618]);           // 607·618주선은 BTC·MSTR 공통
+        const BTC_WEEKLY_PERIODS = PERIODS.weekly.concat([580, 600, 607, 618]); // 580·600주선은 BTC 전용 · 607·618주선도 함께
         const BTC_POLL_MS = 5000;       // BTC 실시간 시세 주기
         const MSTR_POLL_MS = 60000;     // MSTR(live.json) 확인 주기
         const MA_RELOAD_MS = 600000;    // ma.json 다시 읽는 주기 (10분)
@@ -228,8 +206,7 @@
                 }
             }
             renderMaStatus();
-            renderSymbol("BTC-USD", "btc");
-            renderSymbol("MSTR", "mstr");
+            renderSymbol();
         }
 
         function renderMaStatus() {
@@ -239,13 +216,11 @@
             const age = hoursSince(data.updatedAt);
             const stale = age !== null && age > STALE_HOURS;
             const btcLast = data.symbols["BTC-USD"] || {};
-            const mstrLast = data.symbols["MSTR"] || {};
 
             el.innerHTML =
                 '<span class="muted">ma.json 갱신</span> ' + fmtKst(data.updatedAt, true) + " KST" +
                 (age !== null ? ' <span class="muted">(' + fmtAge(age) + ')</span>' : "") +
                 ' · <span class="muted">마지막 확정 일봉</span> BTC ' + (btcLast.lastDailyDate || "—") +
-                " / MSTR " + (mstrLast.lastDailyDate || "—") +
                 (stale ? ' <span class="warn">⚠️ 2일 이상 경과 — 워크플로 확인 필요</span>' : "") +
                 (state.maError ? ' <span class="warn">(새 데이터 갱신 실패)</span>' : "");
         }
@@ -255,14 +230,13 @@
             return state.ma && state.ma.symbols ? state.ma.symbols[key] : null;
         }
 
-        function rowsHtml(symbolKey, kind, price) {
-            const data = symbolData(symbolKey);
+        function rowsHtml(price) {
+            const data = symbolData("BTC-USD");
             if (!data) return '<div class="loading">ma.json 에 데이터가 없습니다.</div>';
-            const block = data[kind] || {};
-            const unit = kind === "daily" ? "일" : "주";
+            const block = data.weekly || {};
+            const unit = "주";
 
-            const periods = kind === "daily" ? PERIODS.daily
-                : (symbolKey === "BTC-USD" ? BTC_WEEKLY_PERIODS : MSTR_WEEKLY_PERIODS);
+            const periods = BTC_WEEKLY_PERIODS;
 
             return periods.map(function (period) {
                 const cell = block[String(period)];
@@ -284,20 +258,18 @@
             }).join("");
         }
 
-        function renderSymbol(symbolKey, prefix) {
-            const data = symbolData(symbolKey);
+        // BTC 주봉 이평선만 그린다 (BTC 일봉선·MSTR 이평선은 2026-12-07 사용자 요청으로 제거).
+        function renderSymbol() {
+            const data = symbolData("BTC-USD");
             if (!data) return;
 
-            const isBtc = prefix === "btc";
-            const livePrice = isBtc ? state.btcPrice : state.mstrPrice;
+            const livePrice = state.btcPrice;
             const price = Number.isFinite(livePrice) && livePrice > 0 ? livePrice : data.lastPrice;
 
-            document.getElementById(prefix + "Price").textContent = fmtPrice(price);
-            document.getElementById(prefix + "Daily").innerHTML = rowsHtml(symbolKey, "daily", price);
-            document.getElementById(prefix + "Weekly").innerHTML = rowsHtml(symbolKey, "weekly", price);
+            document.getElementById("btcPrice").textContent = fmtPrice(price);
+            document.getElementById("btcWeekly").innerHTML = rowsHtml(price);
 
-            if (isBtc) renderBtcLabels(price, data);
-            else renderMstrLabels(price, data);
+            renderBtcLabels(price, data);
         }
 
         function renderBtcLabels(price, data) {
@@ -312,21 +284,6 @@
             } else {
                 tag.textContent = "마지막 확정 종가";
                 sub.textContent = "실시간 시세 연결 전 · " + (data.lastDailyDate || "") + " 종가 기준";
-            }
-        }
-
-        function renderMstrLabels(price, data) {
-            const tag = document.getElementById("mstrSourceTag");
-            const sub = document.getElementById("mstrPriceSub");
-            const live = state.live || {};
-            const session = live.mstrSession ? " · " + live.mstrSession : "";
-            const quoteAt = live.mstrQuoteTime ? " · 시세 " + fmtKst(live.mstrQuoteTime, true) + " KST" : "";
-            if (Number.isFinite(state.mstrPrice)) {
-                tag.textContent = "live.json";
-                sub.textContent = "live.json " + fmtKst(state.mstrAt, true) + " KST 갱신" + session + quoteAt;
-            } else {
-                tag.textContent = "마지막 확정 종가";
-                sub.textContent = (data.lastDailyDate || "") + " 종가 기준";
             }
         }
 
@@ -368,7 +325,7 @@
                     state.btcAt = new Date().toISOString();
                     state.btcFailures = 0;
                     setBtcDot("on", true);
-                    renderSymbol("BTC-USD", "btc");
+                    renderSymbol();
                     return;
                 } catch (error) { /* 다음 소스로 */ }
             }
@@ -380,7 +337,7 @@
                     state.btcPrice = state.live.btcPrice;
                     state.btcSource = "live.json";
                     state.btcAt = state.live.updatedAt || null;
-                    renderSymbol("BTC-USD", "btc");
+                    renderSymbol();
                 }
                 setBtcDot("off", false);
             }
@@ -406,7 +363,7 @@
             text.innerHTML = "BTC 실시간 수신 중 · " + (state.btcSource || "");
         }
 
-        // ── live.json (MSTR 현재가 · BTC 백업) ───────────────────
+        // ── live.json (BTC 백업 · MSTR 시세 상태) ──────────────────
         async function loadLive() {
             try {
                 const res = await fetchWithTimeout("live.json?_=" + Date.now(), 6000);
@@ -426,14 +383,12 @@
                 } else {
                     document.getElementById("mstrDot").className = "dot off";
                     document.getElementById("mstrStatus").innerHTML =
-                        '<span class="warn">MSTR 시세(live.json) 없음</span> <span class="muted">· ma.json 마지막 종가 사용</span>';
+                        '<span class="warn">MSTR 시세(live.json) 없음</span>';
                 }
-                renderSymbol("MSTR", "mstr");
             } catch (error) {
                 document.getElementById("mstrDot").className = "dot off";
                 document.getElementById("mstrStatus").innerHTML =
-                    '<span class="warn">live.json 을 읽지 못했습니다</span> <span class="muted">· ma.json 마지막 종가 사용</span>';
-                renderSymbol("MSTR", "mstr");
+                    '<span class="warn">live.json 을 읽지 못했습니다</span>';
             }
         }
 
@@ -474,8 +429,7 @@
             await loadMa();
             await Promise.all([pollBtc(), loadLive()]);
             // ma.json 보다 live.json 이 먼저 도착하는 경우를 한 번 더 반영한다.
-            renderSymbol("BTC-USD", "btc");
-            renderSymbol("MSTR", "mstr");
+            renderSymbol();
             startTimers();
         }
 

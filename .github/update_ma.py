@@ -5,9 +5,11 @@
 ma.html 이 실시간 가격으로 이동평균선을 다시 계산할 수 있도록,
 "확정된 봉" 기준의 재료만 저장한다.
 
-- Yahoo Finance 차트 API 에서 BTC-USD / MSTR 의 일봉(1d)·주봉(1wk) 10년치를 받아온다.
-  (BTC 주봉은 580·600주선, MSTR 주봉은 607·618주선 계산을 위해 종목별로 더 긴 기간을 받는다)
+- Yahoo Finance 차트 API 에서 BTC-USD 의 일봉(1d)·주봉(1wk) 10년치를 받아온다.
+  (BTC 주봉은 580·600주선 계산을 위해 12년치를 받는다)
   (period1/period2 를 직접 지정하지 않으면 Yahoo 가 장기 구간에서 월봉으로 낮춰 버리므로 반드시 지정한다)
+- 일봉선·MSTR 이평선은 화면에서 쓰지 않는다 (2026-12-07 사용자 요청). 일봉은 마지막 확정 종가와
+  기준일만 남기고 SMA 는 저장하지 않으며, MSTR 은 ma.json 에서 뺀다.
 - 기간(N)마다 확정 봉 N-1개의 종가 합(prevSum)과, 확정 봉만 쓴 N기간 SMA(closedSma)를 저장한다.
 - ma.html: 실시간 SMA = (prevSum + 실시간가) / N , 이격도 = (실시간가 - 실시간SMA) / 실시간SMA * 100
 - 진행 중인 봉(오늘 일봉, 이번 주 주봉)은 확정 봉에서 제외한다. 그 자리는 실시간가가 대신한다.
@@ -29,19 +31,17 @@ MA_FILE = Path("ma.json")
 
 SYMBOLS = [
     ("BTC-USD", "비트코인 (BTC-USD)"),
-    ("MSTR", "MSTR (Strategy)"),
 ]
 
-DAILY_PERIODS = [20, 50, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450]
-WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 450, 463, 480, 500, 524, 607, 618]
+# BTC 는 주봉선만 쓴다. 일봉선(150일·300일 등)은 2026-12-07 사용자 요청으로 뺐다.
+WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 433, 450, 463, 480, 500, 524, 607, 618]
 
 # 580·600주선은 BTC-USD 에만 둔다. 600주(약 11.5년)를 채우려면 10년치로는 부족해서
-# BTC 주봉만 더 긴 기간(12년 + 여유)을 받는다. MSTR 은 기존 10년 그대로다.
+# BTC 주봉만 더 긴 기간(12년 + 여유)을 받는다.
 SYMBOL_WEEKLY_PERIODS = {"BTC-USD": [580, 600]}
-# 607·618주선(약 11년 8개월 ~ 11년 10개월 · 델타 프라이스 자리)은 BTC·MSTR 공통이라 두 종목 모두 618주를
-# 채울 만큼 받아야 한다. BTC-USD 주봉은 2014-09 이전이 없어 12년이면 639주로 충분하고,
-# MSTR 은 10년이면 534주뿐이라 13년으로 늘려 690주 넘게 확보한다.
-SYMBOL_WEEKLY_YEARS = {"BTC-USD": 12, "MSTR": 13}
+# 607·618주선(약 11년 8개월 ~ 11년 10개월 · 델타 프라이스 자리)까지 618주를 채울 만큼 받아야 한다.
+# BTC-USD 주봉은 2014-09 이전이 없어 12년이면 639주로 충분하다.
+SYMBOL_WEEKLY_YEARS = {"BTC-USD": 12}
 
 RANGE_YEARS = 10
 # 주봉 창을 10년에 딱 맞추면 확정 주봉이 521주만 남아 524주선을 못 채운다. 석 달치를 더 받아 둔다.
@@ -260,7 +260,7 @@ def build_symbol(symbol, name):
         "lastWeeklyDate": last_weekly["date"].isoformat(),
         "dailyBars": len(closed_daily),
         "weeklyBars": len(closed_weekly),
-        "daily": build_periods(closed_daily, DAILY_PERIODS),
+        # 일봉선은 화면에서 쓰지 않는다 — 일봉은 마지막 확정 종가·기준일만 남긴다.
         "weekly": build_periods(closed_weekly, weekly_periods),
     }
 
@@ -722,13 +722,12 @@ def main():
 
     payload = {
         "updatedAt": generated_at.isoformat(timespec="seconds"),
-        "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년 · MSTR 주봉 13년)",
+        "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
         "note": (
             "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. "
             "진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외."
         ),
         "periods": {
-            "daily": DAILY_PERIODS,
             "weekly": WEEKLY_PERIODS,
             # 종목별 추가 주봉 기간 (BTC-USD 전용 580·600주선)
             "weeklyExtra": SYMBOL_WEEKLY_PERIODS,
@@ -752,11 +751,9 @@ def main():
 
     print(f"ma.json 저장 완료 ({MA_FILE.stat().st_size:,} bytes)")
     for symbol, data in symbols.items():
-        sample = data["daily"].get("365", {})
         weekly_sample = data["weekly"].get("365", {})
         print(
             f"  {symbol}: 최근 확정 일봉 {data['lastDailyDate']} ${data['lastPrice']:,.2f} / "
-            f"SMA365D ${sample.get('closedSma', float('nan')):,.2f} / "
             f"SMA365W ${weekly_sample.get('closedSma', float('nan')):,.2f}"
         )
 
