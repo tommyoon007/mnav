@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T06:26:26+00:00",
+  "updatedAt": "2026-12-06T07:58:33+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -48,102 +48,102 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 45358.2891,
-      "lastDailyDate": "2026-12-04",
+      "lastPrice": 43018.3359,
+      "lastDailyDate": "2026-12-05",
       "lastWeeklyDate": "2026-11-23",
-      "dailyBars": 3652,
+      "dailyBars": 3653,
       "weeklyBars": 637,
       "daily": {
         "20": {
           "available": true,
-          "closedSma": 59856.1135,
-          "prevSum": 1131817.207031,
-          "from": "2026-11-15",
-          "to": "2026-12-04"
+          "closedSma": 58741.7771,
+          "prevSum": 1109979.699219,
+          "from": "2026-11-16",
+          "to": "2026-12-05"
         },
         "50": {
           "available": true,
-          "closedSma": 70596.8608,
-          "prevSum": 3448342.234375,
-          "from": "2026-10-16",
-          "to": "2026-12-04"
+          "closedSma": 69827.2114,
+          "prevSum": 3409978.421875,
+          "from": "2026-10-17",
+          "to": "2026-12-05"
         },
         "120": {
           "available": true,
-          "closedSma": 74751.0399,
-          "prevSum": 8905244.601562,
-          "from": "2026-08-07",
-          "to": "2026-12-04"
+          "closedSma": 74568.8578,
+          "prevSum": 8883358.25,
+          "from": "2026-08-08",
+          "to": "2026-12-05"
         },
         "150": {
           "available": true,
-          "closedSma": 72630.9553,
-          "prevSum": 10832385.726562,
-          "from": "2026-07-08",
-          "to": "2026-12-04"
+          "closedSma": 72502.6938,
+          "prevSum": 10812210.914062,
+          "from": "2026-07-09",
+          "to": "2026-12-05"
         },
         "200": {
           "available": true,
-          "closedSma": 71026.1223,
-          "prevSum": 14128473.5625,
-          "from": "2026-05-19",
-          "to": "2026-12-04"
+          "closedSma": 70857.4595,
+          "prevSum": 14094034.125,
+          "from": "2026-05-20",
+          "to": "2026-12-05"
         },
         "300": {
           "available": true,
-          "closedSma": 71420.3805,
-          "prevSum": 21355849.4375,
-          "from": "2026-02-08",
-          "to": "2026-12-04"
+          "closedSma": 71329.5592,
+          "prevSum": 21328746.992188,
+          "from": "2026-02-09",
+          "to": "2026-12-05"
         },
         "333": {
           "available": true,
-          "closedSma": 72921.2392,
-          "prevSum": 24189043.613281,
-          "from": "2026-01-06",
-          "to": "2026-12-04"
+          "closedSma": 72768.9548,
+          "prevSum": 24140753.894531,
+          "from": "2026-01-07",
+          "to": "2026-12-05"
         },
         "350": {
           "available": true,
-          "closedSma": 73688.8044,
-          "prevSum": 25702737.550781,
-          "from": "2025-12-20",
-          "to": "2026-12-04"
+          "closedSma": 73559.3025,
+          "prevSum": 25657134.136719,
+          "from": "2025-12-21",
+          "to": "2026-12-05"
         },
         "365": {
           "available": true,
-          "closedSma": 74330.765,
-          "prevSum": 27041341.480469,
-          "from": "2025-12-05",
-          "to": "2026-12-04"
+          "closedSma": 74203.7255,
+          "prevSum": 26995087.441406,
+          "from": "2025-12-06",
+          "to": "2026-12-05"
         },
         "380": {
           "available": true,
-          "closedSma": 74912.7051,
-          "prevSum": 28380196.027344,
-          "from": "2025-11-20",
-          "to": "2026-12-04"
+          "closedSma": 74797.9325,
+          "prevSum": 28338123.675781,
+          "from": "2025-11-21",
+          "to": "2026-12-05"
         },
         "400": {
           "available": true,
-          "closedSma": 76229.4514,
-          "prevSum": 30382224.402344,
-          "from": "2025-10-31",
-          "to": "2026-12-04"
+          "closedSma": 76063.1068,
+          "prevSum": 30315178.722656,
+          "from": "2025-11-01",
+          "to": "2026-12-05"
         },
         "425": {
           "available": true,
-          "closedSma": 78379.617,
-          "prevSum": 33186584.699219,
-          "from": "2025-10-06",
-          "to": "2026-12-04"
+          "closedSma": 78187.3013,
+          "prevSum": 33108151.652344,
+          "from": "2025-10-07",
+          "to": "2026-12-05"
         },
         "450": {
           "available": true,
-          "closedSma": 80447.9236,
-          "prevSum": 36086058.097656,
-          "from": "2025-09-11",
-          "to": "2026-12-04"
+          "closedSma": 80286.8365,
+          "prevSum": 36012974.855469,
+          "from": "2025-09-12",
+          "to": "2026-12-05"
         }
       },
       "weekly": {
@@ -893,7 +893,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-06T06:26:27+00:00",
+    "updatedAt": "2026-12-06T07:58:34+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
