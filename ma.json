@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T17:20:20+00:00",
+  "updatedAt": "2026-12-06T17:42:57+00:00",
   "source": "Yahoo Finance chart API (1d / 1wk, 10년 · BTC 주봉 12년 · MSTR 주봉 13년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,6 +36,7 @@
       480,
       500,
       524,
+      607,
       618
     ],
     "weeklyExtra": {
@@ -265,6 +266,13 @@
           "closedSma": 36796.9343,
           "prevSum": 19280862.549805,
           "from": "2016-11-14",
+          "to": "2026-11-23"
+        },
+        "607": {
+          "available": true,
+          "closedSma": 31823.174,
+          "prevSum": 19316444.000763,
+          "from": "2015-04-13",
           "to": "2026-11-23"
         },
         "618": {
@@ -509,6 +517,13 @@
           "closedSma": 80.1713,
           "prevSum": 41990.073077,
           "from": "2016-11-14",
+          "to": "2026-11-23"
+        },
+        "607": {
+          "available": true,
+          "closedSma": 71.6598,
+          "prevSum": 43480.412065,
+          "from": "2015-04-13",
           "to": "2026-11-23"
         },
         "618": {
@@ -908,7 +923,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-06T17:20:21+00:00",
+    "updatedAt": "2026-12-06T17:42:58+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
