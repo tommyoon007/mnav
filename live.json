@@ -1,9 +1,9 @@
 {
-  "btcPrice": 48434.355,
-  "mstrPrice": 67.08,
-  "updatedAt": "2026-12-10T08:06:18.977964+00:00",
+  "btcPrice": 47551.86,
+  "mstrPrice": 65.6381,
+  "updatedAt": "2026-12-10T09:08:29.180733+00:00",
   "btcSource": "Coinbase",
-  "mstrSource": "Yahoo Finance (Overnight/Blue Ocean)",
-  "mstrSession": "주간거래(Overnight)",
-  "mstrQuoteTime": "2026-12-10T08:04:38+00:00"
+  "mstrSource": "Yahoo Finance (quote)",
+  "mstrSession": "프리마켓",
+  "mstrQuoteTime": "2026-12-10T09:07:49+00:00"
 }
