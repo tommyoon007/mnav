@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T15:34:21+00:00",
+  "updatedAt": "2026-12-12T14:58:56+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,8 +36,8 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 46876.6289,
-      "lastDailyDate": "2026-12-10",
+      "lastPrice": 46930.4453,
+      "lastDailyDate": "2026-12-11",
       "lastWeeklyDate": "2026-11-30",
       "dailyBars": 3652,
       "weeklyBars": 638,
@@ -200,14 +200,10 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-10",
-    "zScore": -0.1409,
-    "btcClose": 46872.81,
+    "date": "2026-12-11",
+    "zScore": -0.1304,
+    "btcClose": 46933.54,
     "history": [
-      {
-        "date": "2026-09-12",
-        "z": 0.7759
-      },
       {
         "date": "2026-09-13",
         "z": 0.7609
@@ -563,12 +559,16 @@
       {
         "date": "2026-12-10",
         "z": -0.1409
+      },
+      {
+        "date": "2026-12-11",
+        "z": -0.1304
       }
     ],
     "historyShowDays": 30,
-    "slope": 3.36514e-05,
+    "slope": 3.12057e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 51060.9,
+    "realizedPrice": 51113.29,
     "historyLows": [
       {
         "label": "2015",
@@ -586,31 +586,31 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-11T15:34:22+00:00",
+    "updatedAt": "2026-12-12T14:58:57+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
-      "score": 4,
+      "score": 5,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "prev": {
         "score": 4,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-10"
+        "date": "2026-12-11"
       },
       "weekAgo": {
-        "score": 3,
+        "score": 2,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-04"
+        "date": "2026-12-05"
       },
       "monthAgo": {
-        "score": 26,
+        "score": 22,
         "label": "공포",
         "raw": "Fear",
-        "date": "2026-11-11"
+        "date": "2026-11-12"
       },
       "yearlyHigh": {
         "score": 82,
@@ -625,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-05",
-          "score": 2
-        },
         {
           "date": "2026-12-06",
           "score": 3
@@ -652,36 +648,40 @@
         {
           "date": "2026-12-11",
           "score": 4
+        },
+        {
+          "date": "2026-12-12",
+          "score": 5
         }
       ],
       "source": "CoinMarketCap",
-      "change": 0
+      "change": 1
     },
     "alternative": {
-      "score": 5,
+      "score": 7,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "prev": {
         "score": 5,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-10"
+        "date": "2026-12-11"
       },
       "source": "Alternative.me",
-      "change": 0
+      "change": 2
     }
   },
   "deltaPrice": {
-    "date": "2026-12-10",
-    "deltaPrice": 31399.35,
-    "realizedPrice": 51352.23,
-    "deltaCap": 631752475314.79,
-    "realizedCap": 1033202958666.32,
-    "avgCapUsd": 401450483351.53,
+    "date": "2026-12-11",
+    "deltaPrice": 31123.46,
+    "realizedPrice": 51080.46,
+    "deltaCap": 626201737024.82,
+    "realizedCap": 1027735102585.23,
+    "avgCapUsd": 401533365560.41,
     "supply": 20119925.0,
-    "marketCap": 943255735181.49,
-    "days": 6551,
+    "marketCap": 944494715917.27,
+    "days": 6552,
     "definition": "Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액 평균) · Delta Price = Delta Cap ÷ 유통량",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
     "source": "실현시총액 BGeometrics · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com"
