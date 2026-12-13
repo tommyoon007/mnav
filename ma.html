@@ -41,6 +41,20 @@
         .flat { color: #8b949e; }
         .note { font-size: 11px; color: #8b949e; line-height: 1.6; margin-top: 10px; }
         .loading { font-size: 12px; color: #8b949e; padding: 8px 2px; }
+        /* 🚦 480·500·524주선 신호등 색상 (다른 주봉선 스타일은 그대로 둔다) */
+        .ma-row.ma-tl-g { background: rgba(63,185,80,0.14); border-color: rgba(63,185,80,0.45); }
+        .ma-row.ma-tl-y { background: rgba(255,214,10,0.14); border-color: rgba(255,214,10,0.45); }
+        .ma-row.ma-tl-r { background: rgba(255,69,58,0.14); border-color: rgba(255,69,58,0.45); }
+        .ma-row.ma-tl-g .ma-period, .ma-row.ma-tl-y .ma-period, .ma-row.ma-tl-r .ma-period { display: flex; align-items: center; gap: 4px; }
+        .ma-row.ma-tl-g .ma-period::before, .ma-row.ma-tl-y .ma-period::before, .ma-row.ma-tl-r .ma-period::before {
+            content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px;
+        }
+        .ma-row.ma-tl-g .ma-period { color: #3fb950; }
+        .ma-row.ma-tl-y .ma-period { color: #ffd60a; }
+        .ma-row.ma-tl-r .ma-period { color: #ff453a; }
+        .ma-row.ma-tl-g .ma-period::before { background: #3fb950; box-shadow: 0 0 4px rgba(63,185,80,0.7); }
+        .ma-row.ma-tl-y .ma-period::before { background: #ffd60a; box-shadow: 0 0 4px rgba(255,214,10,0.7); }
+        .ma-row.ma-tl-r .ma-period::before { background: #ff453a; box-shadow: 0 0 4px rgba(255,69,58,0.7); }
         @media (max-width: 360px) {
             .ma-head, .ma-row { grid-template-columns: 44px 1fr 76px; }
             .price-main { font-size: 24px; }
@@ -105,6 +119,8 @@
             weekly: [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 433, 450, 463, 480, 500, 524]
         };
         const BTC_WEEKLY_PERIODS = PERIODS.weekly.concat([580, 600, 607, 618]); // 580·600주선은 BTC 전용 · 607·618주선도 함께
+        // 🚦 480·500·524주선만 신호등 색상(초록·노랑·빨강)으로 구분한다. 다른 주봉선은 그대로.
+        const TRAFFIC_CLASS = { 480: 'ma-tl-g', 500: 'ma-tl-y', 524: 'ma-tl-r' };
         const BTC_POLL_MS = 5000;       // BTC 실시간 시세 주기
         const MSTR_POLL_MS = 60000;     // MSTR(live.json) 확인 주기
         const MA_RELOAD_MS = 600000;    // ma.json 다시 읽는 주기 (10분)
@@ -240,14 +256,15 @@
 
             return periods.map(function (period) {
                 const cell = block[String(period)];
+                const tlCls = TRAFFIC_CLASS[period] ? ' ' + TRAFFIC_CLASS[period] : '';
                 if (!cell || !cell.available) {
-                    return '<div class="ma-row"><div class="ma-period">' + period + unit + '</div>' +
+                    return '<div class="ma-row' + tlCls + '"><div class="ma-period">' + period + unit + '</div>' +
                         '<div class="ma-value"><span class="ma-price flat">데이터 부족</span></div>' +
                         '<div class="ma-gap flat">—</div></div>';
                 }
                 const liveSma = (cell.prevSum + price) / period;
                 const gap = ((price - liveSma) / liveSma) * 100;
-                return '<div class="ma-row">' +
+                return '<div class="ma-row' + tlCls + '">' +
                     '<div class="ma-period">' + period + unit + '</div>' +
                     '<div class="ma-value">' +
                         '<span class="ma-price">' + fmtPrice(liveSma) + '</span>' +

@@ -64,6 +64,21 @@
         .ma-flat { color: #8b949e; }
         .ma-loading { color: #8b949e; font-size: 11px; }
         .ma-note { font-size: 10px; color: #8b949e; line-height: 1.6; margin-top: 10px; }
+        /* 🚦 480·500·524주선 신호등 색상 (다른 주봉선 스타일은 그대로 둔다) */
+        .ma-tl-g td { background: rgba(63,185,80,0.12); }
+        .ma-tl-y td { background: rgba(255,214,10,0.12); }
+        .ma-tl-r td { background: rgba(255,69,58,0.12); }
+        .ma-tl-g .ma-l, .ma-tl-y .ma-l, .ma-tl-r .ma-l { font-weight: bold; }
+        .ma-tl-g .ma-l { color: #3fb950; }
+        .ma-tl-y .ma-l { color: #ffd60a; }
+        .ma-tl-r .ma-l { color: #ff453a; }
+        .ma-tl-g .ma-l::before, .ma-tl-y .ma-l::before, .ma-tl-r .ma-l::before {
+            content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+            margin-right: 4px; vertical-align: 1px;
+        }
+        .ma-tl-g .ma-l::before { background: #3fb950; box-shadow: 0 0 4px rgba(63,185,80,0.7); }
+        .ma-tl-y .ma-l::before { background: #ffd60a; box-shadow: 0 0 4px rgba(255,214,10,0.7); }
+        .ma-tl-r .ma-l::before { background: #ff453a; box-shadow: 0 0 4px rgba(255,69,58,0.7); }
 
         /* ── 🟠 MVRV Z-Score 카드 전용 (mv- 접두사만 사용, 기존 스타일은 그대로) ── */
         .mv-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }

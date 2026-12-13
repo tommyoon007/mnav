@@ -17,6 +17,8 @@
     var WEEKLY_PERIODS = [50, 100, 120, 150, 200, 300, 333, 350, 365, 380, 400, 425, 433, 450, 463, 480, 500, 524];
     // 580·600주선은 BTC-USD 에만 표시한다 (ma.json 의 weeklyExtra). 607·618주선도 함께.
     var BTC_WEEKLY_PERIODS = WEEKLY_PERIODS.concat([580, 600, 607, 618]);
+    // 🚦 480·500·524주선만 신호등 색상(초록·노랑·빨강)으로 구분한다. 다른 주봉선은 그대로.
+    var TRAFFIC_CLASS = { 480: "ma-tl-g", 500: "ma-tl-y", 524: "ma-tl-r" };
     var BTC_POLL_MS = 5000;        // BTC 실시간 시세 주기
     var LIVE_POLL_MS = 60000;      // live.json(BTC 폴백) 확인 주기
     var MA_RELOAD_MS = 600000;     // ma.json 다시 읽는 주기 (10분)
@@ -242,15 +244,16 @@
 
         return periods.map(function (period) {
             var cell = block[String(period)];
+            var rowCls = 'ma-row' + (TRAFFIC_CLASS[period] ? ' ' + TRAFFIC_CLASS[period] : '');
             if (!cell || !cell.available) {
-                return '<tr class="ma-row"><td class="ma-l">' + period + unit + '</td>' +
+                return '<tr class="' + rowCls + '"><td class="ma-l">' + period + unit + '</td>' +
                     '<td class="ma-flat">데이터 부족</td><td class="ma-r ma-flat">—</td></tr>';
             }
             var prevSum = Number(cell.prevSum);
             var closedSma = Number(cell.closedSma);
             var sma = Number.isFinite(price) ? (prevSum + price) / period : closedSma;
             var gap = Number.isFinite(price) && sma > 0 ? ((price - sma) / sma) * 100 : null;
-            return '<tr class="ma-row"><td class="ma-l">' + period + unit + '</td>' +
+            return '<tr class="' + rowCls + '"><td class="ma-l">' + period + unit + '</td>' +
                 '<td class="ma-price">' + fmtPrice(sma) + '</td>' +
                 '<td class="ma-r ' + gapClass(gap) + '">' + fmtGap(gap) + '</td></tr>';
         }).join("");
