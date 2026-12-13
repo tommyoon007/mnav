@@ -582,7 +582,8 @@
         }
     }
 
-    // 델타 프라이스 (Delta Cap ÷ 유통량) — ma.json 의 deltaPrice 만 쓴다.
+    // 델타 프라이스 (Realized Price − 누적 평균) — ma.json 의 deltaPrice 만 쓴다.
+    // 산식: 실현가격 − AVG(실현가격) (2010-07-18 이후 일별 실현가격 누적 평균, BGeometrics 변형)
     function renderDeltaPrice(livePrice) {
         var deltaValEl = el("deltaPriceVal");
         var deltaSubEl = el("deltaPriceSub");
@@ -591,7 +592,14 @@
         var dp = state.ma && state.ma.deltaPrice;
         var deltaPrice = dp ? Number(dp.deltaPrice) : NaN;
 
-        if (!dp || !Number.isFinite(deltaPrice) || deltaPrice <= 0) {
+        // 누적 평균이 없어 deltaPrice 가 빠진 ma.json 이면 실현가격·평균으로 바로 계산한다.
+        if (dp && !Number.isFinite(deltaPrice)) {
+            var rp = Number(dp.realizedPrice);
+            var avgRp = Number(dp.avgRealizedPrice);
+            if (Number.isFinite(rp) && Number.isFinite(avgRp)) deltaPrice = rp - avgRp;
+        }
+
+        if (!dp || !Number.isFinite(deltaPrice)) {
             if (deltaValEl) { deltaValEl.textContent = "—"; deltaValEl.style.color = "#ff9f0a"; }
             if (deltaSubEl) {
                 deltaSubEl.textContent = state.maError ? "ma.json 을 불러오지 못했습니다."
@@ -601,18 +609,24 @@
         }
 
         if (deltaValEl) {
-            deltaValEl.textContent = fmtPrice(deltaPrice);
-            // 현재가가 델타 프라이스(깊은 저평가 바닥) 아래면 초록으로 짚어 준다.
+            deltaValEl.textContent = deltaPrice < 0
+                ? "−" + fmtPrice(Math.abs(deltaPrice))
+                : fmtPrice(deltaPrice);
+            // 현재가가 델타 프라이스(사이클 바닥권) 아래면 초록으로 짚어 준다.
             deltaValEl.style.color = Number.isFinite(livePrice) && livePrice <= deltaPrice ? "#3fb950" : "#ff9f0a";
-            deltaValEl.title = dp.definition || "Delta Cap ÷ 유통량";
+            deltaValEl.title = dp.definition || "Delta Price = Realized Price − AVG(Realized Price)";
         }
         if (deltaSubEl) {
             var bits = [];
-            if (Number.isFinite(livePrice) && livePrice > 0) {
+            // 산식 그대로: 실현가격 − 누적 평균
+            var realized = Number(dp.realizedPrice);
+            var avgRealized = Number(dp.avgRealizedPrice);
+            if (Number.isFinite(realized) && Number.isFinite(avgRealized)) {
+                bits.push("실현가격 " + fmtPrice(realized) + " − 누적평균 " + fmtPrice(avgRealized));
+            }
+            if (Number.isFinite(livePrice) && livePrice > 0 && deltaPrice > 0) {
                 bits.push("현재가 대비 " + fmtGap(((livePrice - deltaPrice) / deltaPrice) * 100));
             }
-            bits.push("Delta Cap " + fmtUsdB(Number(dp.deltaCap)) + " ÷ " +
-                (Number.isFinite(Number(dp.supply)) ? Number(dp.supply).toLocaleString("en-US") : "—") + " BTC");
             setSubWithDate(deltaSubEl, bits.join(" · "), dp.date, dp.carriedOver);
             deltaSubEl.title = dp.definition || "";
             deltaSubEl.style.color = dp.carriedOver ? "#ff9f0a" : "";

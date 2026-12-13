@@ -76,22 +76,26 @@ FNG_LABELS = {
     "extreme greed": "극단적 탐욕",
 }
 
-# 델타 프라이스 (Delta Price, CoinGlass 정의) — 실패해도 이평선 갱신은 계속한다.
-#   Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액의 평균)
-#   Delta Price = Delta Cap ÷ 유통량
-# 실현시총액은 BGeometrics 무료 API(CoinGlass 와 같은 값)를 먼저 쓰고, 시간당 호출 한도에
-# 걸리면 MVRV 에 이미 쓰는 Explore21 로 대체한다. 유통량은 Blockchain.com 공개 API.
-DELTA_REALIZED_URL = "https://api.bitcoin-data.com/v1/realized-cap/last"
-DELTA_HISTORY_URL = "https://data.explore21.com/v1/metrics/bitcoin-realized-cap"
+# 델타 프라이스 (Delta Price, BGeometrics 변형) — 실패해도 이평선 갱신은 계속한다.
+#   Delta Price = Realized Price − AVG(Realized Price)
+#   AVG(Realized Price) = 2010-07-18 부터 그날까지 일별 실현가격의 단순 누적 평균
+#   (2026-12-12 사용자 지시로 기존 원형 산식 'Delta Cap ÷ 유통량'에서 교체)
+# 실현가격·누적 평균은 Explore21 무료 API(CC BY 4.0)의 일별 realized_price_usd 한 계열만 쓴다.
+# 값과 평균을 같은 계열에서 뽑아야 화면에서 '실현가격 − 누적평균 = 델타 프라이스'가 정확히 맞는다.
+# 유통량은 Blockchain.com 공개 API.
+DELTA_HISTORY_URL = "https://data.explore21.com/v1/metrics/bitcoin-realized-price"
 DELTA_SUPPLY_URL = "https://api.blockchain.info/q/totalbc"
-DELTA_TIMEOUT = 20
-# 평균 시가총액 기준점 (2026-12-04 CoinGlass 화면: 실현시총액 $1,049,331,704,544.44
-#   − Delta Cap $648,378,458,441.888 = 평균 시가총액 $400,953,246,102.55, 2009-01-03 부터 6,545일)
-# 이후 날짜는 Explore21 일별 시가총액을 하루치씩 더해 평균을 굴린다.
+DELTA_TIMEOUT = 60
+# 누적 평균 시작일. Explore21 실현가격은 2011-08-18 부터 있으므로 그 앞 396일은 0 으로 더해진다.
+# (실현가격이 0 에 가깝던 시기라 값 영향이 거의 없다. 델타 프라이스 #1 의 평균 시가총액 기준일과 같다)
+DELTA_START_DATE = "2010-07-18"
+# 전체 히스토리를 못 받았을 때 굴릴 기준점.
+# 2026-12-12 전체 재계산값: 실현가격 $50,922.80 · 누적 평균 $12,860.34 → 델타 프라이스 $38,062.46
+# (BitBeacon 델타 프라이스 #2 2026-12-12 $38,066 과 $3.54 차이 — 역산 대조 완료)
 DELTA_SEED = {
-    "date": "2026-12-04",
-    "avgCapUsd": 400953246102.55,
-    "days": 6545,
+    "date": "2026-12-12",
+    "avgRealizedPrice": 12860.34,
+    "days": 5992,
 }
 
 HEADERS = {
@@ -552,11 +556,11 @@ def build_fear_greed():
 
 
 # =========================================================
-# 델타 프라이스 (Delta Cap ÷ 유통량)
+# 델타 프라이스 (Realized Price − 누적 평균)
 # =========================================================
 
 def previous_delta_price():
-    """기존 ma.json 의 deltaPrice 를 읽어 둔다 (API 장애 시 마지막 정상값 유지용)."""
+    """기존 ma.json 의 deltaPrice 를 읽어 둔다 (누적 평균 이어받기·API 장애 시 유지용)."""
     try:
         data = json.loads(MA_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -566,36 +570,59 @@ def previous_delta_price():
 
 
 def fetch_delta_history():
-    """Explore21 의 일별 실현시총액·시가총액 (MVRV 와 같은 무료 소스). 마지막 행을 쓴다."""
+    """Explore21 의 일별 실현가격 전체 히스토리 (2011-08-18 ~). [{date, realizedPrice}, ...]"""
     res = SESSION.get(DELTA_HISTORY_URL, timeout=DELTA_TIMEOUT)
     res.raise_for_status()
-    rows = [
-        row for row in (res.json().get("data") or [])
-        if row.get("realized_cap_usd") and row.get("market_cap_usd")
-    ]
+
+    rows = []
+    for row in (res.json().get("data") or []):
+        try:
+            date = str(row.get("date") or "")
+            value = float(row.get("realized_price_usd"))
+        except (TypeError, ValueError):
+            continue
+        if date and value > 0:
+            rows.append({"date": date, "realizedPrice": value})
+
     if not rows:
-        raise RuntimeError("Explore21 실현시총액 행이 없습니다")
-    rows.sort(key=lambda row: str(row.get("date")))
-    latest = rows[-1]
-    return {
-        "date": str(latest["date"]),
-        "realizedCap": float(latest["realized_cap_usd"]),
-        "marketCap": float(latest["market_cap_usd"]),
-    }
+        raise RuntimeError("Explore21 실현가격 행이 없습니다")
+    rows.sort(key=lambda row: row["date"])
+    return rows
 
 
-def fetch_bgeometrics_realized_cap():
-    """BGeometrics 의 최신 실현시총액 (CoinGlass 와 같은 값 계열)."""
-    res = SESSION.get(DELTA_REALIZED_URL, timeout=DELTA_TIMEOUT)
-    res.raise_for_status()
-    payload = res.json()
-    value = float(payload.get("realizedCap"))
-    if not value > 0:
-        raise RuntimeError("BGeometrics 실현시총액이 비었습니다")
-    return {
-        "date": str(payload.get("d") or ""),
-        "realizedCap": value,
-    }
+def delta_cumulative_average(rows, previous):
+    """2010-07-18 부터의 일별 실현가격 누적 평균과 일수를 구한다.
+
+    전체 히스토리를 받았으면 처음부터 다시 계산한다(날마다 다시 돌아도 값이 흔들리지 않는다).
+    일부만 받았으면 기존 ma.json(또는 시드)의 누적 평균에서 빠진 날만큼만 굴린다.
+    """
+    latest_date = rows[-1]["date"]
+    complete = len(rows) >= 3000 and rows[0]["date"] <= "2012-01-01"
+
+    if complete:
+        try:
+            start = datetime.fromisoformat(DELTA_START_DATE).date()
+            end = datetime.fromisoformat(latest_date).date()
+            days = (end - start).days + 1
+        except ValueError:
+            days = 0
+        if days >= len(rows):
+            return sum(row["realizedPrice"] for row in rows) / days, days
+
+    # 부분 히스토리: 기준점에서 받은 날들만큼 하루씩 굴린다.
+    base = previous or {}
+    if not (base.get("avgRealizedPrice") and base.get("days") and base.get("date")):
+        base = DELTA_SEED
+    avg = float(base["avgRealizedPrice"])
+    days = int(base["days"])
+    base_date = str(base["date"])
+
+    for row in rows:
+        if row["date"] > base_date:
+            avg = (avg * days + row["realizedPrice"]) / (days + 1)
+            days += 1
+
+    return avg, days
 
 
 def fetch_circulating_supply():
@@ -609,36 +636,27 @@ def fetch_circulating_supply():
 
 
 def build_delta_price():
-    """실현시총액 − 평균 시가총액으로 Delta Cap·Delta Price 를 만든다. 실패하면 None."""
+    """실현가격 − 누적 평균 실현가격으로 Delta Price 를 만든다. 실패하면 None."""
     previous = previous_delta_price()
 
-    history = None
+    rows = None
     last_error = None
     for attempt in range(1, RETRIES + 1):
         try:
-            history = fetch_delta_history()
+            rows = fetch_delta_history()
             break
         except Exception as error:  # noqa: BLE001 - 어떤 실패든 이평선 갱신은 계속한다
             last_error = error
             print(f"  WARNING: 델타 프라이스 Explore21 실패 ({attempt}/{RETRIES}): {error}")
             time.sleep(1.0 + attempt)
-    if history is None:
+    if rows is None:
         print(f"  WARNING: 델타 프라이스 내역을 받지 못했습니다: {last_error}")
         return None
 
-    # 실현시총액: BGeometrics(CoinGlass 와 같은 값) → Explore21 → 기존 ma.json 순서
-    realized = None
-    realized_source = "BGeometrics"
-    try:
-        bg = fetch_bgeometrics_realized_cap()
-        # 날짜가 다르면(지연 갱신) 평균 시가총액과 기준일을 맞출 수 있도록 Explore21 값을 쓴다.
-        if not bg["date"] or bg["date"] == history["date"]:
-            realized = bg["realizedCap"]
-    except Exception as error:  # noqa: BLE001 - 한도 초과·장애면 Explore21 값으로
-        print(f"  WARNING: 델타 프라이스 BGeometrics 실패: {error}")
-    if realized is None:
-        realized = history["realizedCap"]
-        realized_source = "Explore21"
+    latest = rows[-1]
+    realized_price = latest["realizedPrice"]
+    avg_realized_price, days = delta_cumulative_average(rows, previous)
+    delta_price = realized_price - avg_realized_price
 
     supply = None
     try:
@@ -651,37 +669,26 @@ def build_delta_price():
         print("  WARNING: 델타 프라이스 유통량을 알 수 없습니다.")
         return None
 
-    # 평균 시가총액: 기존 ma.json(또는 기준점)에서 날짜 차이만큼 굴린다.
-    base = previous if previous and previous.get("avgCapUsd") and previous.get("days") else DELTA_SEED
-    avg_cap = float(base["avgCapUsd"])
-    days = int(base["days"])
-    try:
-        gap = (datetime.fromisoformat(history["date"]).date()
-               - datetime.fromisoformat(str(base["date"])).date()).days
-    except (TypeError, ValueError):
-        gap = 1
-    if gap >= 1:
-        avg_cap = (avg_cap * days + history["marketCap"] * gap) / (days + gap)
-        days += gap
-
-    delta_cap = realized - avg_cap
     return {
-        "date": history["date"],
-        "deltaPrice": round(delta_cap / supply, 2),
-        # 실현가격 = 실현시총액 ÷ 유통량 (Realized Price, 온체인 평균 매수단가)
-        "realizedPrice": round(realized / supply, 2),
-        "deltaCap": round(delta_cap, 2),
-        "realizedCap": round(realized, 2),
-        "avgCapUsd": round(avg_cap, 2),
+        "date": latest["date"],
+        # Delta Price = 실현가격 − 누적 평균 실현가격 (음수면 누적 평균 아래)
+        "deltaPrice": round(delta_price, 2),
+        # Realized Price = 온체인 평균 매수단가 (Explore21 일별 실현가격)
+        "realizedPrice": round(realized_price, 2),
+        # AVG(Realized Price) = 누적 평균 (2010-07-18 부터 하루도 빠짐없이 나눈 단순 평균)
+        "avgRealizedPrice": round(avg_realized_price, 2),
+        # 실현시총액 ≈ 실현가격 × 유통량 (실현가격 카드의 '실현시총액 ÷ 유통량' 표기와 맞춘다)
+        "realizedCap": round(realized_price * supply, 2),
+        "deltaCap": round(delta_price * supply, 2),
         "supply": round(supply, 2),
-        "marketCap": round(history["marketCap"], 2),
         "days": days,
+        "avgFrom": DELTA_START_DATE,
         "definition": (
-            "Delta Cap = 실현시총액 − 평균 시가총액(2009-01-03 이후 일별 시가총액 평균) · "
-            "Delta Price = Delta Cap ÷ 유통량"
+            "Delta Price = Realized Price − AVG(Realized Price) · "
+            "AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)"
         ),
         "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
-        "source": f"실현시총액 {realized_source} · 시가총액 Explore21 (CC BY 4.0) · 유통량 Blockchain.com",
+        "source": "실현가격 Explore21 (CC BY 4.0) · 유통량 Blockchain.com",
     }
 
 
@@ -785,8 +792,9 @@ def main():
     if delta_price:
         print(
             f"  델타 프라이스: ${float(delta_price.get('deltaPrice')):,.2f} "
-            f"@ {delta_price.get('date')} / Delta Cap ${float(delta_price.get('deltaCap')):,.0f} "
-            f"/ 유통량 {float(delta_price.get('supply')):,.0f} BTC"
+            f"@ {delta_price.get('date')} / 실현가격 ${float(delta_price.get('realizedPrice')):,.2f} "
+            f"− 누적평균 ${float(delta_price.get('avgRealizedPrice')):,.2f} "
+            f"({float(delta_price.get('days')):,.0f}일)"
         )
         try:
             print(
