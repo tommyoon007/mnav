@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T13:44:23+00:00",
+  "updatedAt": "2026-12-14T14:42:49+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,178 +36,174 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 47602.0625,
-      "lastDailyDate": "2026-12-12",
-      "lastWeeklyDate": "2026-11-30",
+      "lastPrice": 47585.7734,
+      "lastDailyDate": "2026-12-13",
+      "lastWeeklyDate": "2026-12-07",
       "dailyBars": 3652,
-      "weeklyBars": 638,
+      "weeklyBars": 639,
       "weekly": {
         "50": {
           "available": true,
-          "closedSma": 72989.376,
-          "prevSum": 3561632.964844,
-          "from": "2025-12-22",
-          "to": "2026-11-30"
+          "closedSma": 72184.3748,
+          "prevSum": 3517805.246094,
+          "from": "2025-12-29",
+          "to": "2026-12-07"
         },
         "100": {
           "available": true,
-          "closedSma": 87488.2292,
-          "prevSum": 8654334.480469,
-          "from": "2025-01-06",
-          "to": "2026-11-30"
+          "closedSma": 87019.2025,
+          "prevSum": 8600830.644531,
+          "from": "2025-01-13",
+          "to": "2026-12-07"
         },
         "120": {
           "available": true,
-          "closedSma": 85860.2608,
-          "prevSum": 10238897.753906,
-          "from": "2024-08-19",
-          "to": "2026-11-30"
+          "closedSma": 85720.6961,
+          "prevSum": 10229158.039062,
+          "from": "2024-08-26",
+          "to": "2026-12-07"
         },
         "150": {
           "available": true,
-          "closedSma": 81072.1892,
-          "prevSum": 12118792.78125,
-          "from": "2024-01-22",
-          "to": "2026-11-30"
+          "closedSma": 81109.1904,
+          "prevSum": 12123794.972656,
+          "from": "2024-01-29",
+          "to": "2026-12-07"
         },
         "200": {
           "available": true,
-          "closedSma": 68464.0703,
-          "prevSum": 13671025.865234,
-          "from": "2023-02-06",
-          "to": "2026-11-30"
+          "closedSma": 68593.0582,
+          "prevSum": 13694283.996094,
+          "from": "2023-02-13",
+          "to": "2026-12-07"
         },
         "300": {
           "available": true,
-          "closedSma": 57820.118,
-          "prevSum": 17286733.082031,
-          "from": "2021-03-08",
-          "to": "2026-11-30"
+          "closedSma": 57781.0629,
+          "prevSum": 17276795.433594,
+          "from": "2021-03-15",
+          "to": "2026-12-07"
         },
         "333": {
           "available": true,
-          "closedSma": 54314.1756,
-          "prevSum": 18076715.317383,
-          "from": "2020-07-20",
-          "to": "2026-11-30"
+          "closedSma": 54427.3306,
+          "prevSum": 18113247.476562,
+          "from": "2020-07-27",
+          "to": "2026-12-07"
         },
         "350": {
           "available": true,
-          "closedSma": 52091.0835,
-          "prevSum": 18225957.175293,
-          "from": "2020-03-23",
-          "to": "2026-11-30"
+          "closedSma": 52210.1227,
+          "prevSum": 18266751.819336,
+          "from": "2020-03-30",
+          "to": "2026-12-07"
         },
         "365": {
           "available": true,
-          "closedSma": 50285.1665,
-          "prevSum": 18346933.475098,
-          "from": "2019-12-09",
-          "to": "2026-11-30"
+          "closedSma": 50395.9431,
+          "prevSum": 18387007.659668,
+          "from": "2019-12-16",
+          "to": "2026-12-07"
         },
         "380": {
           "available": true,
-          "closedSma": 48646.8307,
-          "prevSum": 18476037.709961,
-          "from": "2019-08-26",
-          "to": "2026-11-30"
+          "closedSma": 48746.3776,
+          "prevSum": 18513182.207031,
+          "from": "2019-09-02",
+          "to": "2026-12-07"
         },
         "400": {
           "available": true,
-          "closedSma": 46657.8427,
-          "prevSum": 18657969.349121,
-          "from": "2019-04-08",
-          "to": "2026-11-30"
+          "closedSma": 46763.8878,
+          "prevSum": 18700240.591309,
+          "from": "2019-04-15",
+          "to": "2026-12-07"
         },
         "425": {
           "available": true,
-          "closedSma": 44169.4167,
-          "prevSum": 18765519.760254,
-          "from": "2018-10-15",
-          "to": "2026-11-30"
+          "closedSma": 44266.1307,
+          "prevSum": 18806619.143555,
+          "from": "2018-10-22",
+          "to": "2026-12-07"
         },
         "433": {
           "available": true,
-          "closedSma": 43475.8203,
-          "prevSum": 18818322.940918,
-          "from": "2018-08-20",
-          "to": "2026-11-30"
+          "closedSma": 43570.228,
+          "prevSum": 18858635.994141,
+          "from": "2018-08-27",
+          "to": "2026-12-07"
         },
         "450": {
           "available": true,
-          "closedSma": 42113.204,
-          "prevSum": 18941522.710938,
-          "from": "2018-04-23",
-          "to": "2026-11-30"
+          "closedSma": 42198.0189,
+          "prevSum": 18979453.68457,
+          "from": "2018-04-30",
+          "to": "2026-12-07"
         },
         "463": {
           "available": true,
-          "closedSma": 41183.9344,
-          "prevSum": 19056375.311035,
-          "from": "2018-01-22",
-          "to": "2026-11-30"
+          "closedSma": 41261.255,
+          "prevSum": 19095684.074707,
+          "from": "2018-01-29",
+          "to": "2026-12-07"
         },
         "480": {
           "available": true,
-          "closedSma": 40086.6502,
-          "prevSum": 19237188.371582,
-          "from": "2017-09-25",
-          "to": "2026-11-30"
+          "closedSma": 40176.6128,
+          "prevSum": 19280163.665039,
+          "from": "2017-10-02",
+          "to": "2026-12-07"
         },
         "500": {
           "available": true,
-          "closedSma": 38604.7546,
-          "prevSum": 19300568.401245,
-          "from": "2017-05-08",
-          "to": "2026-11-30"
+          "closedSma": 38696.3083,
+          "prevSum": 19346112.974731,
+          "from": "2017-05-15",
+          "to": "2026-12-07"
         },
         "524": {
           "available": true,
-          "closedSma": 36884.1059,
-          "prevSum": 19326539.46405,
-          "from": "2016-11-21",
-          "to": "2026-11-30"
+          "closedSma": 36973.5214,
+          "prevSum": 19373351.365479,
+          "from": "2016-11-28",
+          "to": "2026-12-07"
         },
         "607": {
           "available": true,
-          "closedSma": 31899.2635,
-          "prevSum": 19362633.519989,
-          "from": "2015-04-20",
-          "to": "2026-11-30"
+          "closedSma": 31977.297,
+          "prevSum": 19409978.935425,
+          "from": "2015-04-27",
+          "to": "2026-12-07"
         },
         "618": {
           "available": true,
-          "closedSma": 31335.9193,
-          "prevSum": 19365374.724976,
-          "from": "2015-02-02",
-          "to": "2026-11-30"
+          "closedSma": 31412.5574,
+          "prevSum": 19412725.673416,
+          "from": "2015-02-09",
+          "to": "2026-12-07"
         },
         "580": {
           "available": true,
-          "closedSma": 33372.6179,
-          "prevSum": 19355792.943939,
-          "from": "2015-10-26",
-          "to": "2026-11-30"
+          "closedSma": 33454.1012,
+          "prevSum": 19403005.349365,
+          "from": "2015-11-02",
+          "to": "2026-12-07"
         },
         "600": {
           "available": true,
-          "closedSma": 32268.7034,
-          "prevSum": 19360988.496979,
-          "from": "2015-06-08",
-          "to": "2026-11-30"
+          "closedSma": 32347.6238,
+          "prevSum": 19408330.326416,
+          "from": "2015-06-15",
+          "to": "2026-12-07"
         }
       }
     }
   },
   "mvrvZ": {
-    "date": "2026-12-12",
-    "zScore": -0.1057,
-    "btcClose": 47605.73,
+    "date": "2026-12-13",
+    "zScore": -0.104,
+    "btcClose": 47577.02,
     "history": [
-      {
-        "date": "2026-09-14",
-        "z": 0.8048
-      },
       {
         "date": "2026-09-15",
         "z": 0.721
@@ -563,12 +559,16 @@
       {
         "date": "2026-12-12",
         "z": -0.1057
+      },
+      {
+        "date": "2026-12-13",
+        "z": -0.104
       }
     ],
     "historyShowDays": 30,
-    "slope": 3.04284e-05,
+    "slope": 2.9409e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 51078.11,
+    "realizedPrice": 51112.19,
     "historyLows": [
       {
         "label": "2015",
@@ -586,31 +586,31 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-13T13:44:24+00:00",
+    "updatedAt": "2026-12-14T14:42:51+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
       "score": 6,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "prev": {
         "score": 5,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-12"
+        "date": "2026-12-13"
       },
       "weekAgo": {
         "score": 3,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-06"
+        "date": "2026-12-07"
       },
       "monthAgo": {
-        "score": 18,
+        "score": 14,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-11-13"
+        "date": "2026-11-14"
       },
       "yearlyHigh": {
         "score": 82,
@@ -625,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-07",
-          "score": 3
-        },
         {
           "date": "2026-12-08",
           "score": 3
@@ -651,6 +647,10 @@
         },
         {
           "date": "2026-12-13",
+          "score": 5
+        },
+        {
+          "date": "2026-12-14",
           "score": 6
         }
       ],
@@ -658,29 +658,29 @@
       "change": 1
     },
     "alternative": {
-      "score": 7,
+      "score": 6,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "prev": {
         "score": 7,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-12"
+        "date": "2026-12-13"
       },
       "source": "Alternative.me",
-      "change": 0
+      "change": -1
     }
   },
   "deltaPrice": {
-    "date": "2026-12-12",
-    "deltaPrice": 38062.46,
-    "realizedPrice": 50922.8,
-    "avgRealizedPrice": 12860.34,
-    "realizedCap": 1024562966028.89,
-    "deltaCap": 765813851087.79,
+    "date": "2026-12-13",
+    "deltaPrice": 37974.04,
+    "realizedPrice": 50840.72,
+    "avgRealizedPrice": 12866.68,
+    "realizedCap": 1022911464605.1,
+    "deltaCap": 764034840511.71,
     "supply": 20119925.0,
-    "days": 5992,
+    "days": 5993,
     "avgFrom": "2010-07-18",
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
