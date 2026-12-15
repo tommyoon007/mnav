@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T14:42:49+00:00",
+  "updatedAt": "2026-12-15T19:44:42+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,8 +36,8 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 47585.7734,
-      "lastDailyDate": "2026-12-13",
+      "lastPrice": 45696.6406,
+      "lastDailyDate": "2026-12-14",
       "lastWeeklyDate": "2026-12-07",
       "dailyBars": 3652,
       "weeklyBars": 639,
@@ -200,14 +200,10 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-13",
-    "zScore": -0.104,
-    "btcClose": 47577.02,
+    "date": "2026-12-14",
+    "zScore": -0.1616,
+    "btcClose": 45693.17,
     "history": [
-      {
-        "date": "2026-09-15",
-        "z": 0.721
-      },
       {
         "date": "2026-09-16",
         "z": 0.739
@@ -563,12 +559,16 @@
       {
         "date": "2026-12-13",
         "z": -0.104
+      },
+      {
+        "date": "2026-12-14",
+        "z": -0.1616
       }
     ],
     "historyShowDays": 30,
-    "slope": 2.9409e-05,
+    "slope": 3.03135e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 51112.19,
+    "realizedPrice": 51025.31,
     "historyLows": [
       {
         "label": "2015",
@@ -586,31 +586,31 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-14T14:42:51+00:00",
+    "updatedAt": "2026-12-15T19:44:43+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
-      "score": 6,
+      "score": 5,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "prev": {
         "score": 5,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-13"
+        "date": "2026-12-14"
       },
       "weekAgo": {
         "score": 3,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-07"
+        "date": "2026-12-08"
       },
       "monthAgo": {
-        "score": 14,
+        "score": 13,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-11-14"
+        "date": "2026-11-15"
       },
       "yearlyHigh": {
         "score": 82,
@@ -625,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-08",
-          "score": 3
-        },
         {
           "date": "2026-12-09",
           "score": 5
@@ -651,36 +647,40 @@
         },
         {
           "date": "2026-12-14",
-          "score": 6
+          "score": 5
+        },
+        {
+          "date": "2026-12-15",
+          "score": 5
         }
       ],
       "source": "CoinMarketCap",
-      "change": 1
+      "change": 0
     },
     "alternative": {
-      "score": 6,
+      "score": 5,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "prev": {
-        "score": 7,
+        "score": 6,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-13"
+        "date": "2026-12-14"
       },
       "source": "Alternative.me",
       "change": -1
     }
   },
   "deltaPrice": {
-    "date": "2026-12-13",
-    "deltaPrice": 37974.04,
-    "realizedPrice": 50840.72,
-    "avgRealizedPrice": 12866.68,
-    "realizedCap": 1022911464605.1,
-    "deltaCap": 764034840511.71,
+    "date": "2026-12-14",
+    "deltaPrice": 37893.91,
+    "realizedPrice": 50766.91,
+    "avgRealizedPrice": 12873.0,
+    "realizedCap": 1021426465672.36,
+    "deltaCap": 762422622719.85,
     "supply": 20119925.0,
-    "days": 5993,
+    "days": 5994,
     "avgFrom": "2010-07-18",
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
