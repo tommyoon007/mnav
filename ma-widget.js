@@ -33,7 +33,13 @@
         btcFailures: 0,
         btcBusy: false,
         live: null,
-        liveError: null
+        liveError: null,
+        mvrvRange: 30,
+        mvrvSelKey: null,
+        mvrvChartArgs: null,
+        mvrvChartSig: "",
+        mvrvChartGeom: null,
+        mvrvPinned: false
     };
 
     function el(id) {
@@ -387,6 +393,331 @@
         }
     }
 
+    // ── 🟠 MVRV Z-Score 추이 그래프 (30일 / 90일) ──────────────
+    function escHtml(value) {
+        return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // 한국 시각 기준 오늘 날짜 (YYYY-MM-DD)
+    function kstToday() {
+        try {
+            var parts = new Intl.DateTimeFormat("ko-KR", {
+                timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date()).reduce(function (acc, part) {
+                acc[part.type] = part.value;
+                return acc;
+            }, {});
+            return parts.year + "-" + parts.month + "-" + parts.day;
+        } catch (error) {
+            return "오늘";
+        }
+    }
+
+    function mvrvChartStep(span) {
+        var raw = span / 4;
+        if (!(raw > 0)) return 0.1;
+        var pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        var frac = raw / pow;
+        var nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 2.5 ? 2.5 : frac <= 5 ? 5 : 10;
+        return nice * pow;
+    }
+
+    function mvrvTickText(value, step) {
+        if (Math.abs(value) < 1e-9) return "0";
+        return value.toFixed(step >= 0.5 ? 1 : 2);
+    }
+
+    function renderMvrvChartReadout(point) {
+        var box = el("mvrvChartReadout");
+        if (!box) return;
+        box.textContent = "";
+        if (!point) {
+            box.textContent = "—";
+            return;
+        }
+
+        var dateEl = document.createElement("span");
+        dateEl.className = "mv-ro-date";
+        dateEl.textContent = point.date || "—";
+        box.appendChild(dateEl);
+
+        var zEl = document.createElement("span");
+        zEl.className = "mv-ro-z";
+        zEl.textContent = "Z " + fmtZ(point.z);
+        zEl.style.color = mvrvZColor(point.z);
+        box.appendChild(zEl);
+
+        var zone = mvrvZone(point.z);
+        if (zone) {
+            var zoneEl = document.createElement("span");
+            zoneEl.className = "mv-ro-tag";
+            zoneEl.textContent = zone.label;
+            zoneEl.style.color = zone.color;
+            box.appendChild(zoneEl);
+        }
+        if (point.live) {
+            var liveEl = document.createElement("span");
+            liveEl.className = "mv-ro-tag";
+            liveEl.textContent = "실시간 추정";
+            liveEl.style.color = "#ff9f0a";
+            box.appendChild(liveEl);
+        } else if (point.isLatest) {
+            var latestEl = document.createElement("span");
+            latestEl.className = "mv-ro-tag";
+            latestEl.textContent = "최신";
+            box.appendChild(latestEl);
+        }
+    }
+
+    // ma.json 의 mvrvZ.history(최대 90일)와 실시간 추정치를 SVG 꺾은선으로 그린다.
+    function renderMvrvChart(mvrv, zEst, liveUsable) {
+        state.mvrvChartArgs = { mvrv: mvrv, zEst: zEst, liveUsable: liveUsable };
+        var svg = el("mvrvChart");
+        if (!svg) return;
+
+        var range = state.mvrvRange === 90 ? 90 : 30;
+        var history = Array.isArray(mvrv && mvrv.history) ? mvrv.history : [];
+        var clean = [];
+        history.forEach(function (row) {
+            var value = Number(row && row.z);
+            if (row && row.date && Number.isFinite(value)) {
+                clean.push({ date: String(row.date), z: value });
+            }
+        });
+        var shown = clean.slice(-range);
+        var points = shown.map(function (row) {
+            return { key: row.date, date: row.date, z: row.z, live: false };
+        });
+
+        if (Number.isFinite(zEst)) {
+            if (liveUsable) {
+                var liveDate = kstToday();
+                points.push({ key: liveDate + "|live", date: liveDate, z: Number(zEst), live: true });
+            } else if (!points.length) {
+                var baseDate = (mvrv && mvrv.date) || "—";
+                points.push({ key: baseDate, date: baseDate, z: Number(zEst), live: false });
+            }
+        }
+        points.forEach(function (p, idx) { p.isLatest = idx === points.length - 1; });
+
+        var selIndex = -1;
+        if (state.mvrvSelKey) {
+            for (var si = 0; si < points.length; si++) {
+                if (points[si].key === state.mvrvSelKey) { selIndex = si; break; }
+            }
+            if (selIndex < 0) state.mvrvSelKey = null;
+        }
+
+        var W = Math.round(svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 320);
+        if (!(W > 0)) W = 320;
+        var H = Math.round(svg.clientHeight || 170);
+        if (!(H > 0)) H = 170;
+
+        if (!points.length) {
+            var emptySig = "empty|" + range + "|" + W + "|" + H;
+            if (state.mvrvChartSig !== emptySig) {
+                state.mvrvChartSig = emptySig;
+                svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+                svg.innerHTML = '<text x="' + (W / 2).toFixed(1) + '" y="' + (H / 2).toFixed(1) +
+                    '" text-anchor="middle" fill="#8b949e" font-size="11">MVRV Z-Score 기록이 아직 없습니다.</text>';
+            }
+            state.mvrvChartGeom = null;
+            renderMvrvChartReadout(null);
+            return;
+        }
+
+        var sig = range + "|" + W + "|" + H + "|" + selIndex + "|" + points.map(function (p) {
+            return p.key + ":" + p.z.toFixed(5);
+        }).join(",");
+        if (sig === state.mvrvChartSig) {
+            renderMvrvChartReadout(points[selIndex >= 0 ? selIndex : points.length - 1]);
+            return;
+        }
+        state.mvrvChartSig = sig;
+
+        var padL = 34, padR = 12, padT = 14, padB = 22;
+        var pw = Math.max(40, W - padL - padR);
+        var ph = Math.max(30, H - padT - padB);
+        var plotBottom = padT + ph;
+
+        var zs = points.map(function (p) { return p.z; }).concat([0]);
+        var minZ = Math.min.apply(null, zs);
+        var maxZ = Math.max.apply(null, zs);
+        var padZ = Math.max(0.05, (maxZ - minZ) * 0.12);
+        var yMin = minZ - padZ;
+        var yMax = maxZ + padZ;
+        var spanZ = (yMax - yMin) || 1;
+
+        function yOf(v) { return padT + (yMax - v) / spanZ * ph; }
+        function xOf(i) { return points.length === 1 ? padL + pw / 2 : padL + (i / (points.length - 1)) * pw; }
+
+        var y0 = yOf(0);
+        var step = mvrvChartStep(spanZ);
+        var tickStart = Math.ceil(yMin / step - 1e-9) * step;
+        var gridLines = "";
+        var tickTexts = "";
+        for (var ti = 0; ti < 12; ti++) {
+            var tv = tickStart + ti * step;
+            if (tv > yMax + 1e-9) break;
+            var ty = yOf(tv);
+            if (Math.abs(tv) > 1e-9) {
+                gridLines += '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) +
+                    '" y2="' + ty.toFixed(1) + '" stroke="#21262d" stroke-width="1"/>';
+            }
+            tickTexts += '<text x="' + (padL - 5) + '" y="' + (ty + 3).toFixed(1) + '" text-anchor="end" fill="#8b949e" font-size="9">' +
+                mvrvTickText(tv, step) + '</text>';
+        }
+
+        var lowZone = '<rect x="' + padL + '" y="' + y0.toFixed(1) + '" width="' + pw + '" height="' +
+            Math.max(0, plotBottom - y0).toFixed(1) + '" fill="rgba(63,185,80,0.12)"/>';
+        var zeroLine = '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (padL + pw).toFixed(1) +
+            '" y2="' + y0.toFixed(1) + '" stroke="#8b949e" stroke-width="1" stroke-dasharray="4 3" opacity="0.75"/>';
+
+        var coords = points.map(function (p, idx) {
+            return xOf(idx).toFixed(1) + "," + yOf(p.z).toFixed(1);
+        });
+        var poly = '<polyline points="' + coords.join(" ") +
+            '" fill="none" stroke="#ff9f0a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+
+        var marks = "";
+        if (selIndex >= 0) {
+            var sx = xOf(selIndex).toFixed(1);
+            marks += '<line x1="' + sx + '" y1="' + padT + '" x2="' + sx + '" y2="' + plotBottom +
+                '" stroke="#58a6ff" stroke-width="1" opacity="0.6"/>';
+        }
+        var last = points.length - 1;
+        var lastX = xOf(last).toFixed(1);
+        var lastY = yOf(points[last].z).toFixed(1);
+        var lastColor = mvrvZColor(points[last].z);
+        marks += '<circle cx="' + lastX + '" cy="' + lastY + '" r="7" fill="' + lastColor + '" opacity="0.18"/>';
+        marks += '<circle cx="' + lastX + '" cy="' + lastY + '" r="4" fill="' + lastColor + '" stroke="#0d1117" stroke-width="1.5"/>';
+        if (selIndex >= 0 && selIndex !== last) {
+            marks += '<circle cx="' + xOf(selIndex).toFixed(1) + '" cy="' + yOf(points[selIndex].z).toFixed(1) +
+                '" r="4" fill="#58a6ff" stroke="#e6edf3" stroke-width="1.5"/>';
+        } else if (selIndex === last) {
+            marks += '<circle cx="' + lastX + '" cy="' + lastY + '" r="6.5" fill="none" stroke="#58a6ff" stroke-width="1.5" opacity="0.9"/>';
+        }
+
+        var labelIdx = [];
+        if (points.length <= 4) {
+            for (var li = 0; li < points.length; li++) labelIdx.push(li);
+        } else {
+            [0, Math.round((points.length - 1) / 3), Math.round((points.length - 1) * 2 / 3), points.length - 1].forEach(function (idx) {
+                if (labelIdx.indexOf(idx) < 0) labelIdx.push(idx);
+            });
+        }
+        var xLabels = "";
+        labelIdx.forEach(function (idx) {
+            var p = points[idx];
+            var text = p.live ? "실시간" : String(p.date || "").slice(5);
+            var anchor = idx === 0 ? "start" : idx === points.length - 1 ? "end" : "middle";
+            var lx = idx === 0 ? padL : idx === points.length - 1 ? padL + pw : xOf(idx);
+            xLabels += '<text x="' + lx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor +
+                '" fill="#8b949e" font-size="9">' + escHtml(text) + '</text>';
+        });
+
+        var parts = [];
+        parts.push('<defs><clipPath id="mvrvChartClip"><rect x="' + padL + '" y="' + padT + '" width="' + pw + '" height="' + ph + '" rx="6"/></clipPath></defs>');
+        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + pw + '" height="' + ph + '" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1"/>');
+        parts.push('<g clip-path="url(#mvrvChartClip)">' + lowZone + gridLines + poly + '</g>');
+        parts.push(marks);
+        parts.push(zeroLine);
+        parts.push('<text x="' + (padL + pw - 4) + '" y="' + (y0 - 3).toFixed(1) + '" text-anchor="end" fill="#8b949e" font-size="9" opacity="0.85">Z = 0</text>');
+        parts.push('<text x="' + (padL + 6) + '" y="' + (plotBottom - 5) + '" fill="#3fb950" font-size="9" opacity="0.8">Z ≤ 0 바닥권</text>');
+        parts.push(tickTexts);
+        parts.push(xLabels);
+
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.innerHTML = parts.join("");
+
+        state.mvrvChartGeom = {
+            svg: svg,
+            W: W,
+            xs: points.map(function (p, idx) { return xOf(idx); }),
+            keys: points.map(function (p) { return p.key; })
+        };
+        renderMvrvChartReadout(points[selIndex >= 0 ? selIndex : points.length - 1]);
+    }
+
+    function mvrvChartPick(clientX) {
+        var g = state.mvrvChartGeom;
+        if (!g || !g.svg) return;
+        var rect = g.svg.getBoundingClientRect();
+        if (!rect.width) return;
+        var x = (clientX - rect.left) / rect.width * g.W;
+        var best = 0, bestD = Infinity;
+        for (var i = 0; i < g.xs.length; i++) {
+            var d = Math.abs(g.xs[i] - x);
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        var key = g.keys[best];
+        if (key === state.mvrvSelKey) return;
+        state.mvrvSelKey = key;
+        if (state.mvrvChartArgs) {
+            renderMvrvChart(state.mvrvChartArgs.mvrv, state.mvrvChartArgs.zEst, state.mvrvChartArgs.liveUsable);
+        }
+    }
+
+    function updateMvrvRangeButtons() {
+        [["mvrvRange30", 30], ["mvrvRange90", 90]].forEach(function (pair) {
+            var btn = el(pair[0]);
+            if (!btn) return;
+            if (state.mvrvRange === pair[1]) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+    }
+
+    function setupMvrvChart() {
+        var svg = el("mvrvChart");
+        if (!svg) return;
+
+        [["mvrvRange30", 30], ["mvrvRange90", 90]].forEach(function (pair) {
+            var btn = el(pair[0]);
+            if (!btn) return;
+            btn.addEventListener("click", function () {
+                if (state.mvrvRange === pair[1]) return;
+                state.mvrvRange = pair[1];
+                state.mvrvSelKey = null;
+                updateMvrvRangeButtons();
+                if (state.mvrvChartArgs) {
+                    renderMvrvChart(state.mvrvChartArgs.mvrv, state.mvrvChartArgs.zEst, state.mvrvChartArgs.liveUsable);
+                }
+            });
+        });
+
+        svg.addEventListener("pointerdown", function (event) {
+            state.mvrvPinned = true;
+            mvrvChartPick(event.clientX);
+        });
+        svg.addEventListener("pointermove", function (event) {
+            if (event.pointerType === "mouse" || state.mvrvPinned) mvrvChartPick(event.clientX);
+        });
+        svg.addEventListener("pointerleave", function (event) {
+            if (event.pointerType === "mouse") {
+                state.mvrvPinned = false;
+                if (state.mvrvSelKey !== null) {
+                    state.mvrvSelKey = null;
+                    if (state.mvrvChartArgs) {
+                        renderMvrvChart(state.mvrvChartArgs.mvrv, state.mvrvChartArgs.zEst, state.mvrvChartArgs.liveUsable);
+                    }
+                }
+            }
+        });
+        svg.addEventListener("pointercancel", function () { state.mvrvPinned = false; });
+        document.addEventListener("pointerup", function () { state.mvrvPinned = false; });
+
+        var resizeTimer = null;
+        window.addEventListener("resize", function () {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                if (state.mvrvChartArgs) {
+                    renderMvrvChart(state.mvrvChartArgs.mvrv, state.mvrvChartArgs.zEst, state.mvrvChartArgs.liveUsable);
+                }
+            }, 150);
+        });
+    }
+
     // $648.38B 처럼 큰 금액을 짧게 쓴다.
     function fmtUsdB(value) {
         if (!Number.isFinite(value)) return "—";
@@ -450,6 +781,7 @@
             // MVRV 가 비어도 델타 프라이스는 따로 보여 준다.
             renderDeltaPrice(null);
             renderRealizedPrice(null);
+            renderMvrvChart(null, NaN, false);
             return;
         }
 
@@ -537,6 +869,7 @@
         renderDeltaPrice(livePrice);
         renderRealizedPrice(livePrice);
         renderMvrvHistory(mvrv, historyEl, historySubEl);
+        renderMvrvChart(mvrv, zEst, liveUsable);
     }
 
     // 실현가격 (Realized Price = 실현시총액 ÷ 유통량) — ma.json 의 deltaPrice.realizedPrice 를 쓴다.
@@ -848,5 +1181,6 @@
         startTimers();
     }
 
+    setupMvrvChart();
     init();
 })();

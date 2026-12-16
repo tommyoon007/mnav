@@ -105,6 +105,28 @@
         @media (max-width: 520px) {
             .mv-days { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         }
+        /* 🟠 MVRV Z-Score 추이 그래프 (스코어 바로 아래 · mv- 접두사만 사용) */
+        .mv-chart-wrap { margin: 0 0 12px; min-width: 0; }
+        .mv-chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .mv-chart-title { font-size: 11px; color: #8b949e; font-weight: bold; }
+        .mv-chart-toggles { display: flex; gap: 4px; flex-shrink: 0; }
+        .mv-range-btn { background: #161b22; border: 1px solid #30363d; color: #8b949e; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; line-height: 1.2; }
+        .mv-range-btn.active { background: #ff9f0a; border-color: #ff9f0a; color: #0d1117; }
+        .mv-chart-readout { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: 11px; color: #8b949e; min-height: 16px; font-variant-numeric: tabular-nums; }
+        .mv-ro-date { color: #e6edf3; font-weight: bold; }
+        .mv-ro-z { font-size: 13px; font-weight: bold; }
+        .mv-ro-tag { font-size: 10px; padding: 1px 6px; border: 1px solid #30363d; border-radius: 6px; color: #8b949e; white-space: nowrap; }
+        .mv-chart-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 6px 6px 2px; min-width: 0; }
+        .mv-chart-svg { display: block; width: 100%; height: 170px; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+        .mv-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 10px; color: #8b949e; line-height: 1.4; }
+        .mv-legend-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .mv-legend-line { display: inline-block; width: 14px; height: 0; border-top: 2px solid #ff9f0a; }
+        .mv-legend-dash { display: inline-block; width: 14px; height: 0; border-top: 1px dashed #8b949e; }
+        .mv-legend-box { display: inline-block; width: 12px; height: 8px; border: 1px solid #238636; background: rgba(63,185,80,0.18); border-radius: 2px; }
+        .mv-legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3fb950; }
+        @media (max-width: 520px) {
+            .mv-chart-svg { height: 150px; }
+        }
     </style>
 </head>
 <body>
@@ -285,6 +307,26 @@
             <div class="mv-z-sub" id="mvrvZSub">실시간 BTC 가격을 기다리는 중입니다.</div>
         </div>
 
+        <div class="mv-chart-wrap" id="mvrvChartWrap">
+            <div class="mv-chart-head">
+                <div class="mv-chart-title">MVRV Z-Score 추이</div>
+                <div class="mv-chart-toggles" role="group" aria-label="그래프 기간">
+                    <button type="button" class="mv-range-btn active" id="mvrvRange30" data-days="30">30일</button>
+                    <button type="button" class="mv-range-btn" id="mvrvRange90" data-days="90">90일</button>
+                </div>
+            </div>
+            <div class="mv-chart-readout" id="mvrvChartReadout">—</div>
+            <div class="mv-chart-box">
+                <svg id="mvrvChart" class="mv-chart-svg" role="img" aria-label="MVRV Z-Score 추이 그래프"></svg>
+            </div>
+            <div class="mv-chart-legend">
+                <span class="mv-legend-item"><span class="mv-legend-line"></span>Z-Score</span>
+                <span class="mv-legend-item"><span class="mv-legend-dash"></span>Z = 0</span>
+                <span class="mv-legend-item"><span class="mv-legend-box"></span>Z ≤ 0 바닥권</span>
+                <span class="mv-legend-item"><span class="mv-legend-dot"></span>최신</span>
+            </div>
+        </div>
+
         <div class="mv-grid">
             <div class="mv-item">
                 <div class="mv-label">전일 확정치</div>
@@ -382,6 +424,6 @@
     </div>
 
     <script src="script.js"></script>
-    <script src="ma-widget.js"></script>
+    <script src="ma-widget.js?v=20261216"></script>
 </body>
 </html>
