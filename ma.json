@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T05:35:45+00:00",
+  "updatedAt": "2026-12-20T05:29:13+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,8 +36,8 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 44772.5352,
-      "lastDailyDate": "2026-12-17",
+      "lastPrice": 45702.8281,
+      "lastDailyDate": "2026-12-18",
       "lastWeeklyDate": "2026-12-07",
       "dailyBars": 3652,
       "weeklyBars": 639,
@@ -200,14 +200,10 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-18",
-    "zScore": -0.1297,
-    "btcClose": 45700.0,
+    "date": "2026-12-19",
+    "zScore": -0.0865,
+    "btcClose": 47043.62,
     "history": [
-      {
-        "date": "2026-09-20",
-        "z": 0.8978
-      },
       {
         "date": "2026-09-21",
         "z": 1.0692
@@ -563,12 +559,16 @@
       {
         "date": "2026-12-18",
         "z": -0.1297
+      },
+      {
+        "date": "2026-12-19",
+        "z": -0.0865
       }
     ],
     "historyShowDays": 30,
-    "slope": 3.4808e-05,
+    "slope": 3.93634e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 49424.92,
+    "realizedPrice": 49240.96,
     "historyLows": [
       {
         "label": "2015",
@@ -586,31 +586,31 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-19T05:35:46+00:00",
+    "updatedAt": "2026-12-20T05:29:14+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
-      "score": 7,
+      "score": 8,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "prev": {
-        "score": 6,
+        "score": 8,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-18"
+        "date": "2026-12-19"
       },
       "weekAgo": {
         "score": 5,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-12"
+        "date": "2026-12-13"
       },
       "monthAgo": {
-        "score": 10,
+        "score": 8,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-11-19"
+        "date": "2026-11-20"
       },
       "yearlyHigh": {
         "score": 82,
@@ -625,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-13",
-          "score": 5
-        },
         {
           "date": "2026-12-14",
           "score": 5
@@ -651,36 +647,40 @@
         },
         {
           "date": "2026-12-19",
-          "score": 7
+          "score": 8
+        },
+        {
+          "date": "2026-12-20",
+          "score": 8
         }
       ],
       "source": "CoinMarketCap",
-      "change": 1
+      "change": 0
     },
     "alternative": {
-      "score": 12,
+      "score": 13,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "prev": {
-        "score": 10,
+        "score": 12,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-18"
+        "date": "2026-12-19"
       },
       "source": "Alternative.me",
-      "change": 2
+      "change": 1
     }
   },
   "deltaPrice": {
-    "date": "2026-12-18",
-    "deltaPrice": 36870.95,
-    "realizedPrice": 49768.8,
-    "avgRealizedPrice": 12897.85,
-    "realizedCap": 1001344592481.92,
-    "deltaCap": 741840776226.21,
+    "date": "2026-12-19",
+    "deltaPrice": 36853.79,
+    "realizedPrice": 49757.79,
+    "avgRealizedPrice": 12904.0,
+    "realizedCap": 1001122967763.93,
+    "deltaCap": 741495527712.33,
     "supply": 20119925.0,
-    "days": 5998,
+    "days": 5999,
     "avgFrom": "2010-07-18",
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
