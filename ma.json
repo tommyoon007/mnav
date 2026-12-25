@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T06:43:55+00:00",
+  "updatedAt": "2026-12-25T08:49:45+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,10 +36,10 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 46998.7852,
-      "lastDailyDate": "2026-12-23",
+      "lastPrice": 49187.4961,
+      "lastDailyDate": "2026-12-24",
       "lastWeeklyDate": "2026-12-14",
-      "dailyBars": 3652,
+      "dailyBars": 3653,
       "weeklyBars": 639,
       "weekly": {
         "50": {
@@ -586,7 +586,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-25T06:43:56+00:00",
+    "updatedAt": "2026-12-25T08:49:46+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
@@ -671,6 +671,30 @@
       "source": "Alternative.me",
       "change": 2
     }
+  },
+  "dvol": {
+    "date": "2026-12-25",
+    "close": 61.1,
+    "chg7Pct": -6.8,
+    "chg7From": {
+      "date": "2026-12-18",
+      "close": 65.6
+    },
+    "pctile1y": 93.7,
+    "pctileAll": 64.1,
+    "zone": "보통",
+    "zoneLevel": 3,
+    "zoneKey": "normal",
+    "zoneRange": "45~65",
+    "zoneScale": "매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80",
+    "prevDate": "2026-12-24",
+    "prevClose": 63.0,
+    "historyDays": 2103,
+    "historyFrom": "2021-03-24",
+    "yearHigh": 132.2,
+    "yearLow": 33.6,
+    "source": "Deribit BTC Volatility Index (DVOL, 1D)",
+    "updatedAt": "2026-12-25T08:49:47+00:00"
   },
   "deltaPrice": {
     "date": "2026-12-24",
