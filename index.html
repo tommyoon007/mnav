@@ -127,6 +127,18 @@
         @media (max-width: 520px) {
             .mv-chart-svg { height: 150px; }
         }
+
+        /* ── 🌪️ BTC 변동성 지수(DVOL) 카드 전용 (dv- 접두사만 사용, 기존 스타일은 그대로) ── */
+        .dv-gauge { display: flex; gap: 4px; margin: 2px 0 12px; min-width: 0; }
+        .dv-seg { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+        .dv-seg i { display: block; height: 8px; border-radius: 2px; background: currentColor; opacity: 0.22; }
+        .dv-seg.on i { opacity: 1; }
+        .dv-seg.cur i { box-shadow: 0 0 7px currentColor; }
+        .dv-seg span { font-size: 9px; color: #8b949e; text-align: center; white-space: nowrap; line-height: 1.25; }
+        .dv-seg b { font-size: 8px; font-weight: normal; color: #8b949e; text-align: center; white-space: nowrap; line-height: 1.15; opacity: 0.85; }
+        .dv-seg.cur span, .dv-seg.cur b { color: currentColor; }
+        .dv-seg.cur span { font-weight: bold; }
+        @media (max-width: 359px) { .dv-seg span { font-size: 8px; } .dv-gauge { gap: 3px; } }
     </style>
 </head>
 <body>
@@ -403,6 +415,45 @@
         </div>
     </div>
 
+    <div class="card" id="dvolCard">
+        <div class="ma-head-row">
+            <div class="card-title" style="margin-bottom:0;">🌪️ 비트코인 변동성 지수 (DVOL)</div>
+            <div class="ma-head-tags">
+                <span class="badge" id="dvDateBadge">ma.json 확인 중…</span>
+                <span class="badge" id="dvZoneBadge">—</span>
+            </div>
+        </div>
+
+        <div class="mv-main">
+            <div class="mv-z" id="dvBig" style="color:#8b949e;">—</div>
+            <div class="mv-z-sub" id="dvSub">변동성 지수를 기다리는 중입니다.</div>
+        </div>
+
+        <div class="dv-gauge" id="dvGauge" role="img" aria-label="DVOL 5단계 게이지"></div>
+
+        <div class="mv-grid">
+            <div class="mv-item">
+                <div class="mv-label">전체 기간 백분위</div>
+                <div class="mv-val" id="dvPctAllVal" style="color:#e6edf3;">—</div>
+                <div class="mv-sub" id="dvPctAllSub">전체 기간 중 현재값 이하인 날의 비율</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">7일 변화</div>
+                <div class="mv-val" id="dvChg7Val" style="color:#e6edf3;">—</div>
+                <div class="mv-sub" id="dvChg7Sub">7일 전 대비</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">최근 1년 범위</div>
+                <div class="mv-val" id="dvRangeVal" style="color:#e6edf3;">—</div>
+                <div class="mv-sub" id="dvRangeSub">최근 1년 최저 ~ 최고</div>
+            </div>
+        </div>
+
+        <div class="ma-note">
+            DVOL = Deribit BTC 옵션 내재변동성 지수(연환산 %) · 5단계 구간 매우 낮음 &lt;40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80 · 백분위 = 기준 기간 중 현재값 이하인 날의 비율 · 표시 전용 참고 지표(점수 미반영) · 데이터 Deribit 무료 API · ma.json은 매일 갱신
+        </div>
+    </div>
+
     <div class="card">
         <div class="card-title">📈 BTC 가격별 mNAV 시나리오 표 ($30k ~ $500k)</div>
         <div style="overflow-x:auto;">
@@ -424,6 +475,6 @@
     </div>
 
     <script src="script.js"></script>
-    <script src="ma-widget.js?v=20261216"></script>
+    <script src="ma-widget.js?v=20261225"></script>
 </body>
 </html>

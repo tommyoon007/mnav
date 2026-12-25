@@ -17,7 +17,7 @@ ma.html 이 실시간 가격으로 이동평균선을 다시 계산할 수 있�
 
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -75,6 +75,23 @@ FNG_LABELS = {
     "greed": "탐욕",
     "extreme greed": "극단적 탐욕",
 }
+
+# BTC 변동성 지수 (Deribit DVOL, 1D) — 무료·키 불필요, 표시 전용 참고. 실패해도 이평선 갱신은 계속한다.
+#   DVOL = Deribit BTC 옵션 내재변동성 지수(연환산 %). 2021-03-24 부터 전체 이력을 받아
+#   5단계 구간(매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80)과
+#   최근 1년·전체 기간 백분위를 계산한다. 45·65·80 경계는 DVOL 백테스트 구간과 같다.
+DVOL_URL = "https://www.deribit.com/api/v2/public/get_volatility_index_data"
+DVOL_TIMEOUT = 30
+DVOL_START = "2021-01-01"   # DVOL 데이터 시작(2021-03-24) 전부터 요청해 전체 이력을 받는다
+DVOL_PAGE_LIMIT = 10        # 1회 최대 1000개 → continuation 으로 과거를 이어 받는다 (약 3회)
+DVOL_YEAR_DAYS = 365
+DVOL_ZONES = [
+    {"level": 1, "key": "veryLow", "label": "매우 낮음", "min": None, "max": 40, "range": "<40"},
+    {"level": 2, "key": "low", "label": "낮음", "min": 40, "max": 45, "range": "40~45"},
+    {"level": 3, "key": "normal", "label": "보통", "min": 45, "max": 65, "range": "45~65"},
+    {"level": 4, "key": "high", "label": "높음", "min": 65, "max": 80, "range": "65~80"},
+    {"level": 5, "key": "extreme", "label": "극단", "min": 80, "max": None, "range": "≥80"},
+]
 
 # 델타 프라이스 (Delta Price, BGeometrics 변형) — 실패해도 이평선 갱신은 계속한다.
 #   Delta Price = Realized Price − AVG(Realized Price)
@@ -692,6 +709,146 @@ def build_delta_price():
     }
 
 
+# =========================================================
+# BTC 변동성 지수 (Deribit DVOL)
+# =========================================================
+
+def previous_dvol():
+    """기존 ma.json 의 dvol 을 읽어 둔다 (API 장애 시 마지막 정상값 유지용)."""
+    try:
+        data = json.loads(MA_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("dvol")
+    return value if isinstance(value, dict) and value.get("close") is not None else None
+
+
+def fetch_dvol_history():
+    """Deribit DVOL 일별 종가 전체 이력. [{date, close}, ...] (오래된 순)."""
+    start_ms = int(datetime.fromisoformat(DVOL_START).replace(tzinfo=timezone.utc).timestamp() * 1000)
+    end_ms = int(time.time() * 1000)
+    by_date = {}
+
+    for _ in range(DVOL_PAGE_LIMIT):
+        res = SESSION.get(
+            DVOL_URL,
+            params={
+                "currency": "BTC",
+                "resolution": "1D",
+                "start_timestamp": start_ms,
+                "end_timestamp": end_ms,
+            },
+            timeout=DVOL_TIMEOUT,
+        )
+        res.raise_for_status()
+        payload = res.json()
+        if payload.get("error"):
+            raise RuntimeError(f"Deribit error: {payload.get('error')}")
+
+        result = payload.get("result") or {}
+        rows = result.get("data") or []
+        for row in rows:
+            try:
+                stamp = int(row[0])
+                close = float(row[4])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if close <= 0:
+                continue
+            day = datetime.fromtimestamp(stamp / 1000, timezone.utc).date().isoformat()
+            by_date[day] = close
+
+        continuation = result.get("continuation")
+        if not rows or not continuation:
+            break
+        # Deribit 의 continuation 은 다음(과거) 페이지의 end_timestamp 로 그대로 넘긴다.
+        # (1을 빼면 경계날 하루가 빠진다)
+        end_ms = int(continuation)
+        if end_ms <= start_ms:
+            break
+        time.sleep(0.3)
+
+    if len(by_date) < 30:
+        raise RuntimeError(f"DVOL 행이 너무 적습니다: {len(by_date)}")
+    return [{"date": day, "close": by_date[day]} for day in sorted(by_date)]
+
+
+def dvol_zone(value):
+    """DVOL 값을 5단계 구간(매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80)에 맞춘다."""
+    for zone in DVOL_ZONES:
+        low, high = zone["min"], zone["max"]
+        if (low is None or value >= low) and (high is None or value < high):
+            return zone
+    return DVOL_ZONES[-1]
+
+
+def dvol_percentile(values, current):
+    """현재값 이하인 날의 비율(%)."""
+    if not values:
+        return None
+    return sum(1 for v in values if v <= current) / len(values) * 100
+
+
+def build_dvol():
+    """Deribit DVOL 로 dvol 객체를 만든다. 실패하면 None."""
+    rows = None
+    last_error = None
+    for attempt in range(1, RETRIES + 1):
+        try:
+            rows = fetch_dvol_history()
+            break
+        except Exception as error:  # noqa: BLE001 - 어떤 실패든 이평선 갱신은 계속한다
+            last_error = error
+            print(f"  WARNING: DVOL 실패 ({attempt}/{RETRIES}): {error}")
+            time.sleep(1.0 + attempt)
+    if not rows:
+        print(f"  WARNING: DVOL 을 받지 못했습니다: {last_error}")
+        return None
+
+    latest = rows[-1]
+    latest_date = latest["date"]
+    close = latest["close"]
+    closes = [row["close"] for row in rows]
+
+    # 7일 전: 기준일보다 7일 이상 앞선 날 중 가장 가까운 날(그 날짜의 종가)
+    anchor = (datetime.fromisoformat(latest_date) - timedelta(days=7)).date().isoformat()
+    ref = None
+    for row in rows:
+        if row["date"] <= anchor:
+            ref = row
+        else:
+            break
+    chg7 = None
+    if ref and ref["close"] > 0:
+        chg7 = (close / ref["close"] - 1.0) * 100.0
+
+    zone = dvol_zone(close)
+    year_values = closes[-DVOL_YEAR_DAYS:]
+    prev = rows[-2] if len(rows) > 1 else None
+
+    return {
+        "date": latest_date,
+        "close": round(close, 1),
+        "chg7Pct": round(chg7, 1) if chg7 is not None else None,
+        "chg7From": ({"date": ref["date"], "close": round(ref["close"], 1)} if ref else None),
+        "pctile1y": round(dvol_percentile(year_values, close), 1),
+        "pctileAll": round(dvol_percentile(closes, close), 1),
+        "zone": zone["label"],
+        "zoneLevel": zone["level"],
+        "zoneKey": zone["key"],
+        "zoneRange": zone["range"],
+        "zoneScale": "매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80",
+        "prevDate": prev["date"] if prev else None,
+        "prevClose": round(prev["close"], 1) if prev else None,
+        "historyDays": len(rows),
+        "historyFrom": rows[0]["date"],
+        "yearHigh": round(max(year_values), 1),
+        "yearLow": round(min(year_values), 1),
+        "source": "Deribit BTC Volatility Index (DVOL, 1D)",
+        "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
 def main():
     generated_at = datetime.now(timezone.utc)
     symbols = {}
@@ -711,6 +868,15 @@ def main():
 
     print("== 공포·탐욕 지수")
     fear_greed = build_fear_greed()
+
+    print("== DVOL (Deribit BTC 변동성 지수)")
+    dvol = build_dvol()
+    if dvol is None:
+        # 일시적인 API 장애로 카드가 비지 않도록 마지막 정상값을 그대로 쓴다.
+        dvol = previous_dvol()
+        if dvol:
+            dvol = dict(dvol, carriedOver=True)
+            print("  기존 ma.json 의 DVOL 값을 유지합니다.")
 
     print("== 델타 프라이스")
     delta_price = build_delta_price()
@@ -747,6 +913,9 @@ def main():
 
     if fear_greed:
         payload["fearGreed"] = fear_greed
+
+    if dvol:
+        payload["dvol"] = dvol
 
     if delta_price:
         payload["deltaPrice"] = delta_price
@@ -788,6 +957,13 @@ def main():
                 f"  공포·탐욕 {title}: {item.get('score')} ({item.get('label')}) "
                 f"@ {item.get('date')} / 전일 {item.get('prev') and item['prev'].get('score')}"
             )
+
+    if dvol:
+        print(
+            f"  DVOL: {dvol.get('date')} {dvol.get('close')} ({dvol.get('zone')} {dvol.get('zoneLevel')}/5) · "
+            f"1년 백분위 {dvol.get('pctile1y')}% · 전체 {dvol.get('pctileAll')}% · "
+            f"7일 {dvol.get('chg7Pct')}% · {dvol.get('historyDays')}일 ({dvol.get('historyFrom')}~)"
+        )
 
     if delta_price:
         print(

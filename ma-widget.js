@@ -1108,6 +1108,136 @@
         }
     }
 
+    // ── 🌪️ BTC 변동성 지수 (DVOL) 카드 ──────────────────────────
+    // ma.json 의 dvol (Deribit DVOL 일별 값) 만 쓴다. 표시 전용 참고 지표(점수 미반영).
+    // 5단계 구간 경계 45·65·80 은 DVOL 백테스트 구간과 같다.
+    var DVOL_ZONES = [
+        { level: 1, label: "매우 낮음", range: "<40", color: "#3fb950" },
+        { level: 2, label: "낮음", range: "40~45", color: "#58a6ff" },
+        { level: 3, label: "보통", range: "45~65", color: "#ffd60a" },
+        { level: 4, label: "높음", range: "65~80", color: "#ff9f0a" },
+        { level: 5, label: "극단", range: "≥80", color: "#ff453a" }
+    ];
+
+    function dvolZoneOf(value) {
+        if (!Number.isFinite(value)) return null;
+        if (value < 40) return DVOL_ZONES[0];
+        if (value < 45) return DVOL_ZONES[1];
+        if (value < 65) return DVOL_ZONES[2];
+        if (value < 80) return DVOL_ZONES[3];
+        return DVOL_ZONES[4];
+    }
+
+    function dvolGaugeHtml(level) {
+        var out = "";
+        DVOL_ZONES.forEach(function (z) {
+            var cls = "dv-seg" + (level && z.level <= level ? " on" : "") + (level === z.level ? " cur" : "");
+            out += '<div class="' + cls + '" style="color:' + z.color + '">' +
+                '<i></i><span>' + z.label + '</span><b>' + z.range + '</b></div>';
+        });
+        return out;
+    }
+
+    function renderDvol() {
+        if (!el("dvolCard")) return;
+
+        var bigEl = el("dvBig");
+        var subEl = el("dvSub");
+        var dateBadge = el("dvDateBadge");
+        var zoneBadge = el("dvZoneBadge");
+        var gaugeEl = el("dvGauge");
+        var pctAllEl = el("dvPctAllVal");
+        var pctAllSubEl = el("dvPctAllSub");
+        var chgEl = el("dvChg7Val");
+        var chgSubEl = el("dvChg7Sub");
+        var rangeEl = el("dvRangeVal");
+        var rangeSubEl = el("dvRangeSub");
+
+        var dv = state.ma && state.ma.dvol;
+        var close = dv ? Number(dv.close) : NaN;
+
+        if (!dv || !Number.isFinite(close)) {
+            var message = state.maError
+                ? "ma.json 을 불러오지 못했습니다."
+                : state.ma ? "ma.json 에 dvol 데이터가 없습니다." : "ma.json 확인 중…";
+            if (dateBadge) { dateBadge.textContent = "DVOL 없음"; dateBadge.style.color = state.maError ? "#ff4d4d" : ""; }
+            if (zoneBadge) { zoneBadge.textContent = "—"; zoneBadge.style.color = ""; }
+            if (bigEl) { bigEl.textContent = "—"; bigEl.style.color = "#8b949e"; }
+            if (subEl) subEl.textContent = message;
+            if (gaugeEl) { gaugeEl.innerHTML = dvolGaugeHtml(0); gaugeEl.setAttribute("aria-label", "DVOL 5단계 게이지"); }
+            if (pctAllEl) pctAllEl.textContent = "—";
+            if (pctAllSubEl) pctAllSubEl.textContent = "전체 기간 중 현재값 이하인 날의 비율";
+            if (chgEl) { chgEl.textContent = "—"; chgEl.style.color = "#e6edf3"; }
+            if (chgSubEl) chgSubEl.textContent = "7일 전 대비";
+            if (rangeEl) rangeEl.textContent = "—";
+            if (rangeSubEl) rangeSubEl.textContent = "최근 1년 최저 ~ 최고";
+            return;
+        }
+
+        var zone = dvolZoneOf(close);
+        var level = zone.level;
+        var pct1y = Number(dv.pctile1y);
+        var pctAll = Number(dv.pctileAll);
+        var chg7 = Number(dv.chg7Pct);
+
+        if (dateBadge) {
+            dateBadge.textContent = (dv.date || "—") + " 기준" + (dv.carriedOver ? " ⚠️" : "");
+            dateBadge.style.color = dv.carriedOver ? "#ff9f0a" : "";
+            dateBadge.title = "ma.json 매일 갱신 · 데이터 " + (dv.source || "Deribit DVOL");
+        }
+        if (zoneBadge) {
+            zoneBadge.textContent = zone.label + " · " + level + "/5";
+            zoneBadge.style.color = zone.color;
+        }
+        if (bigEl) {
+            bigEl.textContent = close.toFixed(1);
+            bigEl.style.color = zone.color;
+        }
+        if (subEl) {
+            var bits = [zone.label + " 구간 (" + zone.range + ")"];
+            if (Number.isFinite(pct1y)) bits.push("1년 백분위 " + Math.round(pct1y) + "%");
+            subEl.textContent = bits.join(" · ");
+        }
+        if (gaugeEl) {
+            gaugeEl.innerHTML = dvolGaugeHtml(level);
+            gaugeEl.setAttribute(
+                "aria-label",
+                "DVOL 5단계 게이지 " + level + "/5 " + zone.label + " — " + close.toFixed(1) +
+                (Number.isFinite(pct1y) ? ", 1년 백분위 " + Math.round(pct1y) + "%" : "")
+            );
+        }
+
+        if (pctAllEl) pctAllEl.textContent = Number.isFinite(pctAll) ? pctAll.toFixed(1) + "%" : "—";
+        if (pctAllSubEl) {
+            pctAllSubEl.textContent = dv.historyFrom
+                ? dv.historyFrom + " 이후 " + Number(dv.historyDays).toLocaleString("en-US") + "일 중"
+                : "전체 기간 중 현재값 이하인 날의 비율";
+        }
+
+        if (chgEl) {
+            if (Number.isFinite(chg7)) {
+                chgEl.textContent = (chg7 > 0 ? "▲ +" : chg7 < 0 ? "▼ " : "± ") + chg7.toFixed(1) + "%";
+                chgEl.style.color = chg7 > 0 ? "#ff9f0a" : chg7 < 0 ? "#58a6ff" : "#8b949e";
+            } else {
+                chgEl.textContent = "—";
+                chgEl.style.color = "#e6edf3";
+            }
+        }
+        if (chgSubEl) {
+            chgSubEl.textContent = dv.chg7From
+                ? "7일 전 " + String(dv.chg7From.date).slice(5) + " " + Number(dv.chg7From.close).toFixed(1) + " → " + close.toFixed(1)
+                : "7일 전 대비";
+        }
+
+        var yearLow = Number(dv.yearLow);
+        var yearHigh = Number(dv.yearHigh);
+        if (rangeEl) {
+            rangeEl.textContent = Number.isFinite(yearLow) && Number.isFinite(yearHigh)
+                ? yearLow.toFixed(1) + " ~ " + yearHigh.toFixed(1) : "—";
+        }
+        if (rangeSubEl) rangeSubEl.textContent = "최근 1년 최저 ~ 최고";
+    }
+
     function renderBadge() {
         var badge = el("maUpdatedBadge");
         if (!badge) return;
@@ -1133,12 +1263,14 @@
             if (btcBody) btcBody.innerHTML = '<tr><td colspan="3" class="ma-loading">' + message + '</td></tr>';
             renderMvrv();
             renderFearGreed();
+            renderDvol();
             return;
         }
         renderBadge();
         renderSymbol();
         renderMvrv();
         renderFearGreed();
+        renderDvol();
     }
 
     // ── 주기 실행 ──────────────────────────────────────────
