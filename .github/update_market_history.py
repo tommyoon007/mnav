@@ -38,6 +38,30 @@ SEC_HEADERS = {
     "Accept": "application/json",
 }
 
+# Strategy.com 대시보드 공개 JSON API (인증 없음). update_data.py 와 같은 출처를 쓴다.
+STRATEGY_API_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; MNAV-Dashboard/12.0)",
+    "Accept": "application/json",
+    "Origin": "https://www.strategy.com",
+}
+STRATEGY_MSTR_API = "https://api.strategy.com/btc/mstrKpiData"
+STRATEGY_BTC_API = "https://api.strategy.com/btc/bitcoinKpis"
+
+FIELDS = (
+    "btcHoldings",
+    "adso",
+    "fdso",
+    "usdAssetsUsdB",
+    "debtUsdB",
+    "preferredUsdB",
+)
+
+DATA_VERSION = 2
+NOTES = (
+    "btcHoldings / ADSO / FDSO / USD Assets / Debt / Preferred 는 Strategy.com 대시보드 "
+    "(주간 8-K 로 갱신) 기준. USD Assets = USD Reserve + USD Cash."
+)
+
 TIMEOUT = 25
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
@@ -129,56 +153,112 @@ def find_number_near_label(text, labels, window=500):
 # CAPITAL DATA (STRATEGY.COM & SEC FALLBACK)
 # =========================================================
 
-def get_strategy_data():
-    ledger_html = fetch_page(STRATEGY_LEDGER_URL)
-    ledger_text = html_to_text(ledger_html)
-    
-    btc_candidates = re.findall(r"₿\s*([0-9]{3}(?:,[0-9]{3})+)", ledger_text)
-    btc_holdings = None
-    if btc_candidates:
-        vals = [int(number_from_text(v)) for v in btc_candidates if number_from_text(v)]
-        vals = [v for v in vals if 100_000 <= v <= 2_000_000]
-        if vals:
-            btc_holdings = max(vals)
+def to_number(value):
+    if value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    cleaned = str(value).replace(",", "").replace("$", "").strip()
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
 
-    adso_val = find_number_near_label(ledger_text, ["ADSO", "Shares Outstanding"], 150)
-    if adso_val and adso_val > 10000:
-        adso_val = adso_val / 1000.0
 
-    shares_html = fetch_page(STRATEGY_SHARES_URL)
-    shares_text = html_to_text(shares_html)
-    
-    basic = find_number_near_label(shares_text, ["Basic Shares Outstanding"], 800)
-    options = find_number_near_label(shares_text, ["Options Outstanding"], 800)
-    rsu = find_number_near_label(shares_text, ["RSU/PSU Unvested", "RSU/PSU"], 800)
-    
-    fdso_val = None
-    if basic is not None:
-        basic_m = basic / 1000.0 if basic > 10000 else basic
-        opts_m = (options / 1000.0) if options and options > 10000 else (options or 0)
-        rsu_m = (rsu / 1000.0) if rsu and rsu > 10000 else (rsu or 0)
-        fdso_calc = basic_m + opts_m + rsu_m
-        if 300 <= fdso_calc <= 600:
-            fdso_val = round(fdso_calc, 3)
+def valid_fundamentals(data):
+    """6개 값이 모두 숫자이고 현실적인 범위 안에 있는지 본다."""
+    try:
+        btc = float(data["btcHoldings"])
+        adso = float(data["adso"])
+        fdso = float(data["fdso"])
+        usd = float(data["usdAssetsUsdB"])
+        debt = float(data["debtUsdB"])
+        pref = float(data["preferredUsdB"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return (
+        500_000 < btc < 2_000_000
+        and 200 < adso < 800
+        and 200 < fdso < 800
+        and 0 <= usd < 200
+        and 0 <= debt < 200
+        and 0 <= pref < 200
+    )
 
-    home_text = html_to_text(fetch_page(STRATEGY_HOME_URL))
-    debt_m = find_number_near_label(home_text, ["Debt ($M)", "Debt"], 120)
-    pref_m = find_number_near_label(home_text, ["Pref ($M)", "Pref"], 120)
-    reserve_m = find_number_near_label(home_text, ["USD Reserve ($M)", "USD Reserve"], 120)
 
-    if not btc_holdings or not fdso_val:
-        raise RuntimeError("Strategy.com parsing incomplete")
+def fetch_strategy_api():
+    """api.strategy.com JSON 에서 6개 값을 가져온다 (update_data.py 와 같은 계산)."""
+    mstr_rows = fetch_json(STRATEGY_MSTR_API, headers=STRATEGY_API_HEADERS)
+    if isinstance(mstr_rows, dict):
+        mstr_rows = [mstr_rows]
+    mstr = next((row for row in mstr_rows if row.get("company") == "MSTR"), None)
+    if not mstr:
+        raise RuntimeError("mstrKpiData 에 MSTR 행이 없습니다")
+
+    btc_body = fetch_json(STRATEGY_BTC_API, headers=STRATEGY_API_HEADERS)
+    btc = btc_body.get("results", btc_body) if isinstance(btc_body, dict) else {}
+
+    debt_m = to_number(mstr.get("debt"))
+    pref_m = to_number(mstr.get("pref"))
+    usd_assets_m = to_number(mstr.get("usdAssets"))
+    usd_reserve_m = to_number(mstr.get("usdReserve"))
+    usd_cash_m = to_number(mstr.get("usdCash"))
+
+    btc_holdings = to_number(btc.get("btcHoldings"))
+    sats_per_share = to_number(btc.get("satsPerShare"))
+    net_btc_per_share_usd = to_number(btc.get("netBtcPerShareUsd"))
+    net_btc_reserve_usd = to_number(btc.get("netBtcReserve"))
+
+    missing = [
+        name for name, value in (
+            ("debt", debt_m),
+            ("pref", pref_m),
+            ("usdAssets", usd_assets_m),
+            ("btcHoldings", btc_holdings),
+            ("satsPerShare", sats_per_share),
+            ("netBtcPerShareUsd", net_btc_per_share_usd),
+            ("netBtcReserve", net_btc_reserve_usd),
+        ) if value is None
+    ]
+    if missing:
+        raise RuntimeError("Strategy API 응답에 값이 없습니다: " + ", ".join(missing))
+    if not sats_per_share or not net_btc_per_share_usd:
+        raise RuntimeError("Strategy API 의 주당 지표가 0 입니다")
+
+    # 주식수 역산 (update_data.py 와 동일)
+    #   sats/share       = btcHoldings / ADSO(M) * 100
+    #   net BTC/share($) = netBtcReserve / FDSO(M) / 1e6
+    adso_m = btc_holdings * 100 / sats_per_share
+    fdso_m = net_btc_reserve_usd / net_btc_per_share_usd / 1e6
+
+    timestamp = btc.get("timestamp") if isinstance(btc, dict) else None
+    as_of = str(timestamp)[:10] if timestamp else datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     return {
-        "btcHoldings": btc_holdings,
-        "adso": adso_val,
-        "fdso": fdso_val,
-        "usdAssetsUsdB": round(reserve_m / 1000.0, 6) if reserve_m else 6.690,
-        "debtUsdB": round(debt_m / 1000.0, 6) if debt_m else 6.754,
-        "preferredUsdB": round(pref_m / 1000.0, 6) if pref_m else 14.966,
-        "source": "Strategy.com",
-        "asOf": datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        "btcHoldings": int(round(btc_holdings)),
+        "adso": round(adso_m, 3),
+        "fdso": round(fdso_m, 3),
+        "usdAssetsUsdB": round(usd_assets_m / 1000, 3),
+        "debtUsdB": round(debt_m / 1000, 3),
+        "preferredUsdB": round(pref_m / 1000, 3),
+        "usdReserveUsdB": round((usd_reserve_m or 0) / 1000, 3),
+        "usdCashUsdB": round((usd_cash_m or 0) / 1000, 3),
+        "source": "Strategy.com API",
+        "asOf": as_of,
     }
+
+
+def get_strategy_data():
+    """api.strategy.com JSON 에서 기초 데이터를 가져온다.
+
+    예전에는 www.strategy.com/ledger HTML 을 스크레이프했는데, 이 페이지가 403 을
+    돌려주면서 오래된 SEC XBRL 폴백 값(fdso 303.986 등)으로 data.json 을 덮어썼다.
+    이제 update_data.py 와 같은 api.strategy.com JSON 을 쓴다.
+    """
+    data = fetch_strategy_api()
+    if not valid_fundamentals(data):
+        raise RuntimeError("Strategy API 값이 검증 범위를 벗어났습니다")
+    return data
 
 
 def get_sec_xbrl_fallback(existing):
@@ -205,12 +285,12 @@ def get_sec_xbrl_fallback(existing):
                 fdso_val = round(raw_d / 1_000_000, 3) if raw_d > 10000 else round(raw_d, 3)
 
         return {
-            "btcHoldings": existing.get("btcHoldings") or 845050,
-            "adso": adso_val or existing.get("adso") or 424.479,
-            "fdso": fdso_val or existing.get("fdso") or 424.479,
-            "usdAssetsUsdB": existing.get("usdAssetsUsdB") or 6.690,
-            "debtUsdB": existing.get("debtUsdB") or 6.754,
-            "preferredUsdB": existing.get("preferredUsdB") or 14.966,
+            "btcHoldings": existing.get("btcHoldings") or 855000,
+            "adso": adso_val or existing.get("adso") or 480.293,
+            "fdso": fdso_val or existing.get("fdso") or 454.682,
+            "usdAssetsUsdB": existing.get("usdAssetsUsdB") or 4.738,
+            "debtUsdB": existing.get("debtUsdB") or 6.714,
+            "preferredUsdB": existing.get("preferredUsdB") or 11.241,
             "source": "SEC XBRL API Fallback",
             "asOf": datetime.now(timezone.utc).strftime("%Y-%m-%d")
         }
@@ -219,14 +299,65 @@ def get_sec_xbrl_fallback(existing):
         return existing
 
 
+def merge_company_data(existing, fresh):
+    """기존 data.json 의 다른 필드(dataVersion·last8K·updatedAt 등)를 보존하며 새 값만 반영한다."""
+    data = dict(existing) if isinstance(existing, dict) else {}
+    previous = {key: data.get(key) for key in FIELDS}
+    for key in FIELDS:
+        data[key] = fresh[key]
+    for key in ("usdReserveUsdB", "usdCashUsdB"):
+        if fresh.get(key) is not None:
+            data[key] = fresh[key]
+
+    now = datetime.now(timezone.utc).isoformat()
+    values_changed = any(
+        previous.get(key) is None or abs(float(previous[key]) - float(data[key])) > 1e-9
+        for key in FIELDS
+    )
+    # updatedAt 은 '숫자가 실제로 바뀐 시각'만 기록한다 (update_data.py 와 동일한 규칙).
+    if values_changed or not data.get("updatedAt"):
+        data["updatedAt"] = now
+    if not data.get("asOf"):
+        data["asOf"] = fresh.get("asOf") or now[:10]
+    if values_changed or "Strategy.com API" not in str(data.get("source", "")):
+        data["source"] = fresh.get("source") or "Strategy.com API"
+    data["dataVersion"] = DATA_VERSION
+    if not data.get("notes"):
+        data["notes"] = NOTES
+
+    ordered = {}
+    for key in FIELDS:
+        ordered[key] = data[key]
+    for key in (
+        "usdReserveUsdB", "usdCashUsdB",
+        "asOf", "updatedAt", "dataVersion", "source", "last8K", "notes",
+    ):
+        if key in data:
+            ordered[key] = data[key]
+    for key, value in data.items():
+        if key not in ordered:
+            ordered[key] = value
+    return ordered
+
+
 def update_company_data():
     existing = load_json(DATA_FILE, {})
+    if not isinstance(existing, dict):
+        existing = {}
     try:
-        data = get_strategy_data()
-        save_json(DATA_FILE, data)
-        return data
+        fresh = get_strategy_data()
     except Exception as e:
         print(f"WARNING: Strategy.com failed: {e}")
+    else:
+        data = merge_company_data(existing, fresh)
+        save_json(DATA_FILE, data)
+        return data
+
+    # 새 값을 받지 못했을 때 이미 유효한 data.json 이 있으면 절대 덮어쓰지 않는다.
+    # (예전에는 SEC XBRL 폴백의 낡은 fdso 303.986 으로 유효한 값을 덮어썼다.)
+    if valid_fundamentals(existing):
+        print("WARNING: 새 기초데이터를 못 받아 기존 data.json 값을 그대로 유지합니다.")
+        return existing
 
     sec_data = get_sec_xbrl_fallback(existing)
     save_json(DATA_FILE, sec_data)
