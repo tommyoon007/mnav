@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T06:26:44+00:00",
+  "updatedAt": "2026-12-27T06:17:33+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,8 +36,8 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 49187.4961,
-      "lastDailyDate": "2026-12-24",
+      "lastPrice": 49856.1289,
+      "lastDailyDate": "2026-12-25",
       "lastWeeklyDate": "2026-12-14",
       "dailyBars": 3652,
       "weeklyBars": 639,
@@ -200,14 +200,10 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-25",
-    "zScore": 0.0141,
-    "btcClose": 49875.53,
+    "date": "2026-12-26",
+    "zScore": -0.0038,
+    "btcClose": 49306.39,
     "history": [
-      {
-        "date": "2026-09-27",
-        "z": 0.9937
-      },
       {
         "date": "2026-09-28",
         "z": 0.9604
@@ -563,12 +559,16 @@
       {
         "date": "2026-12-25",
         "z": 0.0141
+      },
+      {
+        "date": "2026-12-26",
+        "z": -0.0038
       }
     ],
     "historyShowDays": 30,
-    "slope": 3.3248e-05,
+    "slope": 3.32427e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 49451.26,
+    "realizedPrice": 49421.54,
     "historyLows": [
       {
         "label": "2015",
@@ -586,31 +586,31 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-26T06:26:45+00:00",
+    "updatedAt": "2026-12-27T06:17:34+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
-      "score": 12,
+      "score": 13,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "prev": {
         "score": 12,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "weekAgo": {
         "score": 8,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-19"
+        "date": "2026-12-20"
       },
       "monthAgo": {
-        "score": 10,
+        "score": 9,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-11-26"
+        "date": "2026-11-27"
       },
       "yearlyHigh": {
         "score": 82,
@@ -625,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-20",
-          "score": 8
-        },
         {
           "date": "2026-12-21",
           "score": 7
@@ -652,59 +648,63 @@
         {
           "date": "2026-12-26",
           "score": 12
+        },
+        {
+          "date": "2026-12-27",
+          "score": 13
         }
       ],
       "source": "CoinMarketCap",
-      "change": 0
+      "change": 1
     },
     "alternative": {
-      "score": 15,
+      "score": 16,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "prev": {
         "score": 15,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "source": "Alternative.me",
-      "change": 0
+      "change": 1
     }
   },
   "dvol": {
-    "date": "2026-12-26",
-    "close": 61.9,
-    "chg7Pct": -7.5,
+    "date": "2026-12-27",
+    "close": 61.7,
+    "chg7Pct": -11.5,
     "chg7From": {
-      "date": "2026-12-19",
-      "close": 66.9
+      "date": "2026-12-20",
+      "close": 69.7
     },
     "pctile1y": 93.7,
-    "pctileAll": 65.3,
+    "pctileAll": 65.0,
     "zone": "보통",
     "zoneLevel": 3,
     "zoneKey": "normal",
     "zoneRange": "45~65",
     "zoneScale": "매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80",
-    "prevDate": "2026-12-25",
-    "prevClose": 59.1,
-    "historyDays": 2104,
+    "prevDate": "2026-12-26",
+    "prevClose": 61.2,
+    "historyDays": 2105,
     "historyFrom": "2021-03-24",
     "yearHigh": 132.2,
     "yearLow": 33.6,
     "source": "Deribit BTC Volatility Index (DVOL, 1D)",
-    "updatedAt": "2026-12-26T06:26:46+00:00"
+    "updatedAt": "2026-12-27T06:17:35+00:00"
   },
   "deltaPrice": {
-    "date": "2026-12-25",
-    "deltaPrice": 36492.41,
-    "realizedPrice": 49433.05,
-    "avgRealizedPrice": 12940.64,
-    "realizedCap": 994589262135.19,
-    "deltaCap": 734224508122.05,
+    "date": "2026-12-26",
+    "deltaPrice": 36479.76,
+    "realizedPrice": 49426.47,
+    "avgRealizedPrice": 12946.72,
+    "realizedCap": 994456963084.47,
+    "deltaCap": 733969982596.29,
     "supply": 20119925.0,
-    "days": 6005,
+    "days": 6006,
     "avgFrom": "2010-07-18",
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
