@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T11:57:42+00:00",
+  "updatedAt": "2026-12-27T12:08:27+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -39,7 +39,7 @@
       "lastPrice": 49297.6445,
       "lastDailyDate": "2026-12-26",
       "lastWeeklyDate": "2026-12-14",
-      "dailyBars": 3653,
+      "dailyBars": 3652,
       "weeklyBars": 639,
       "weekly": {
         "50": {
@@ -586,7 +586,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-27T11:57:43+00:00",
+    "updatedAt": "2026-12-27T12:08:28+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
@@ -674,14 +674,14 @@
   },
   "dvol": {
     "date": "2026-12-27",
-    "close": 62.6,
-    "chg7Pct": -10.1,
+    "close": 62.7,
+    "chg7Pct": -10.0,
     "chg7From": {
       "date": "2026-12-20",
       "close": 69.7
     },
     "pctile1y": 93.7,
-    "pctileAll": 66.7,
+    "pctileAll": 66.9,
     "zone": "보통",
     "zoneLevel": 3,
     "zoneKey": "normal",
@@ -694,7 +694,7 @@
     "yearHigh": 132.2,
     "yearLow": 33.6,
     "source": "Deribit BTC Volatility Index (DVOL, 1D)",
-    "updatedAt": "2026-12-27T11:57:44+00:00"
+    "updatedAt": "2026-12-27T12:08:29+00:00"
   },
   "deltaPrice": {
     "date": "2026-12-26",
@@ -856,8 +856,8 @@
     "historyDays": 288,
     "historyFrom": "2026-09-22",
     "source": "OKX 8h 펀딩 · Binance OI/L/S",
-    "updatedAt": "2026-12-27T11:57:47+00:00",
-    "current8hPct": -0.0009,
+    "updatedAt": "2026-12-27T12:08:31+00:00",
+    "current8hPct": -0.0008,
     "nextFundingAt": "2026-12-27T16:00:00+00:00"
   }
 }
