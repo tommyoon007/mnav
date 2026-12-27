@@ -57,10 +57,14 @@ async function fetchRepoLivePrices() {
 }
 
 // MicroStrategy (Strategy.com) 기준 주요 재무 데이터 Default
+// Strategy.com 공식 정의(strategy.com/shares, 2026-12-20 기준):
+//   · ADSO(Assumed Diluted Shares Outstanding) = 기본주식수 + 모든 전환사채·전환우선주 가정 전환 + 옵션 + RSU/PSU — 주가와 무관하게 전량 전환 가정.
+//   · FDSO(Fully Diluted Shares Outstanding) = 기본주식수 + 옵션 + RSU/PSU + 전환가 ≤ 주가(ITM)인 전환분만. OTM 전환분은 Net BTC 계산에서 차감.
+//   · MSTR 주가($65.90)가 남은 전환사채 전환가보다 낮아 전부 OTM → FDSO < ADSO 가 정상(기본 450.764M + 옵션 3.077M + RSU 0.840M = FDSO 454.681M).
 const DEFAULT_DATA = {
     btcHoldings: 855000,      // 보유 BTC 수량
-    adso: 480.293,           // Basic Shares (M)
-    fdso: 454.682,           // Fully Diluted Shares (M)
+    adso: 480.293,           // Assumed Diluted Shares Outstanding (M) — Gross BTC/Share의 분모
+    fdso: 454.682,           // Fully Diluted Shares Outstanding (M) — Net BPS·mNAV의 분모
     usdAssetsUsdB: 4.738,    // 현금 및 USD 자산 ($B) — Strategy.com USD Reserve 3,658 + USD Cash 1,080
     debtUsdB: 6.714,         // 총 부채 ($B) — Strategy.com Debt 6,714
     preferredUsdB: 11.241    // 우선주/Convertible Preferred ($B) — Strategy.com Pref 11,241
