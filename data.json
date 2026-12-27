@@ -1,14 +1,14 @@
 {
   "btcHoldings": 855000,
   "adso": 480.293,
-  "fdso": 454.682,
+  "fdso": 454.681,
   "usdAssetsUsdB": 4.738,
   "debtUsdB": 6.714,
   "preferredUsdB": 11.241,
   "usdReserveUsdB": 3.658,
   "usdCashUsdB": 1.08,
   "asOf": "2026-12-21",
-  "updatedAt": "2026-12-27T12:25:19.182555+00:00",
+  "updatedAt": "2026-12-27T19:20:02.995934+00:00",
   "dataVersion": 2,
   "source": "Strategy.com API",
   "last8K": {
