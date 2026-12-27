@@ -139,6 +139,24 @@
         .dv-seg.cur span, .dv-seg.cur b { color: currentColor; }
         .dv-seg.cur span { font-weight: bold; }
         @media (max-width: 359px) { .dv-seg span { font-size: 8px; } .dv-gauge { gap: 3px; } }
+
+        /* ── ⛽ BTC 펀딩비·레버리지 카드 전용 (fd- 접두사만 사용, 기존 스타일은 그대로) ── */
+        .fd-ref { display: inline-block; margin-left: 4px; padding: 2px 6px; border: 1px solid #30363d; border-radius: 6px; color: #8b949e; font-size: 10px; font-weight: bold; white-space: nowrap; vertical-align: middle; }
+        .fd-gauge { display: flex; gap: 4px; margin: 2px 0 12px; min-width: 0; }
+        .fd-seg { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+        .fd-seg i { display: block; height: 8px; border-radius: 2px; background: currentColor; opacity: 0.22; }
+        .fd-seg.on i { opacity: 1; }
+        .fd-seg.cur i { box-shadow: 0 0 7px currentColor; }
+        .fd-seg span { font-size: 9px; color: #8b949e; text-align: center; white-space: nowrap; line-height: 1.25; }
+        .fd-seg b { font-size: 8px; font-weight: normal; color: #8b949e; text-align: center; white-space: nowrap; line-height: 1.15; opacity: 0.85; }
+        .fd-seg.cur span, .fd-seg.cur b { color: currentColor; }
+        .fd-seg.cur span { font-weight: bold; }
+        .fd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+        .fd-grid .mv-item { padding: 9px 10px; }
+        .fd-grid .mv-label { font-size: 10px; }
+        .fd-grid .mv-val { font-size: 15px; }
+        .fd-grid .mv-sub { font-size: 9px; }
+        @media (max-width: 359px) { .fd-seg span { font-size: 8px; } .fd-gauge { gap: 3px; } }
     </style>
 </head>
 <body>
@@ -454,6 +472,60 @@
         </div>
     </div>
 
+    <div class="card" id="fundingCard">
+        <div class="ma-head-row">
+            <div class="card-title" style="margin-bottom:0;">⛽ BTC 펀딩비·레버리지 <span class="fd-ref">참고용 · 점수 미반영</span></div>
+            <div class="ma-head-tags">
+                <span class="badge" id="fdDateBadge">ma.json 확인 중…</span>
+                <span class="badge" id="fdZoneBadge">—</span>
+            </div>
+        </div>
+
+        <div class="mv-main">
+            <div class="mv-z" id="fdBig" style="color:#8b949e;">—</div>
+            <div class="mv-z-sub" id="fdSub">펀딩비를 기다리는 중입니다.</div>
+        </div>
+
+        <div class="fd-gauge" id="fdGauge" role="img" aria-label="펀딩비 5단계 게이지"></div>
+
+        <div class="fd-grid">
+            <div class="mv-item">
+                <div class="mv-label">8h 펀딩비</div>
+                <div class="mv-val" id="fdLast8hVal">—</div>
+                <div class="mv-sub" id="fdLast8hSub">최근 정산</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">일 합계 (24h)</div>
+                <div class="mv-val" id="fdDailyVal">—</div>
+                <div class="mv-sub" id="fdDailySub">8h × 3회 합</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">90일 백분위</div>
+                <div class="mv-val" id="fdPctVal">—</div>
+                <div class="mv-sub" id="fdPctSub">최근 90일 중 현재값 이하 비율</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">7일 누적 펀딩</div>
+                <div class="mv-val" id="fdChg7Val">—</div>
+                <div class="mv-sub" id="fdChg7Sub">최근 7일 합</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">BTC OI</div>
+                <div class="mv-val" id="fdOiVal">—</div>
+                <div class="mv-sub" id="fdOiSub">—</div>
+            </div>
+            <div class="mv-item">
+                <div class="mv-label">롱/숏 비율 (L/S)</div>
+                <div class="mv-val" id="fdLsrVal">—</div>
+                <div class="mv-sub" id="fdLsrSub">—</div>
+            </div>
+        </div>
+
+        <div class="ma-note">
+            펀딩비 = 무기한 선물 8h 정산 이자(양수 = 롱이 숏에게 지불) · 일 합계 = 최근 8h×3회(24h) 합 · 5단계는 역방향(1 극단 롱과열 ↔ 5 항복/바닥 체크) · 구간 경계 = 2020~ Binance 8h 펀딩 일 합계 분포 정적 분위수 (p5 −0.010 / p25 +0.008 / p50 +0.022 / p75 +0.030 / p95 +0.134 %/일) · OI·L/S = Binance 공개 아카이브 일별 metrics(D-1) · 표시 전용 참고 지표(점수 미반영) · ma.json은 매일 갱신
+        </div>
+    </div>
+
     <div class="card">
         <div class="card-title">📈 BTC 가격별 mNAV 시나리오 표 ($30k ~ $500k)</div>
         <div style="overflow-x:auto;">
@@ -475,6 +547,6 @@
     </div>
 
     <script src="script.js"></script>
-    <script src="ma-widget.js?v=20261225"></script>
+    <script src="ma-widget.js?v=20261227"></script>
 </body>
 </html>

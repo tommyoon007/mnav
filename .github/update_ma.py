@@ -15,8 +15,11 @@ ma.html 이 실시간 가격으로 이동평균선을 다시 계산할 수 있�
 - 진행 중인 봉(오늘 일봉, 이번 주 주봉)은 확정 봉에서 제외한다. 그 자리는 실시간가가 대신한다.
 """
 
+import csv
+import io
 import json
 import time
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -113,6 +116,78 @@ DELTA_SEED = {
     "date": "2026-12-12",
     "avgRealizedPrice": 12860.34,
     "days": 5992,
+}
+
+# BTC 펀딩비·레버리지 (표시 전용 참고 · 점수 미반영) — 실패해도 이평선 갱신은 계속한다.
+#   - 펀딩비 : OKX 8h 확정 이력(최근 ~96일) + 현재(미정산) 예상 → 실패 시 Deribit → Hyperliquid
+#   - OI·L/S : Binance 공개 아카이브 S3 일별 metrics zip(D-1 시도 → 미게시면 D-2) → 실패 시 OKX Rubik → Hyperliquid
+#              (Binance REST API·Bybit API 는 미국 IP(GitHub Actions)에서 451/403 으로 막혀 쓰지 않는다)
+#   - 구간 경계 : 2020~ Binance 8h 펀딩 '일 합계(24h = 8h×3)' 분포의 정적 분위수. 역방향이다 —
+#     펀딩이 높을수록 롱 과열(1), 낮거나 음수일수록 항복/바닥 체크(5).
+FUNDING_OKX_HISTORY_URL = "https://www.okx.com/api/v5/public/funding-rate-history"
+FUNDING_OKX_CURRENT_URL = "https://www.okx.com/api/v5/public/funding-rate"
+FUNDING_OKX_INST = "BTC-USDT-SWAP"
+FUNDING_DERIBIT_URL = "https://www.deribit.com/api/v2/public/get_funding_rate_history"
+FUNDING_DERIBIT_INSTRUMENT = "BTC-PERPETUAL"
+FUNDING_HYPERLIQUID_URL = "https://api.hyperliquid.xyz/info"
+FUNDING_BINANCE_METRICS_URL = (
+    "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-{date}.zip"
+)
+FUNDING_OKX_OI_URL = "https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history"
+FUNDING_OKX_LSR_URL = "https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio"
+FUNDING_TIMEOUT = 25
+FUNDING_PCTILE_DAYS = 90       # 90일 백분위 = 최근 90일(8h 정산 270개)의 24h 합 분포에서 현재값 이하 비율
+FUNDING_CHG7_EVENTS = 21       # 7일 = 8h 정산 21회 합
+FUNDING_OI_HISTORY_KEEP = 60   # 7일 OI 변화 계산용 OI 이력 보관 일수
+FUNDING_ZONES = [
+    {"level": 1, "key": "extremeLong", "label": "극단 롱과열", "min": 0.134, "max": None, "range": "≥+0.134"},
+    {"level": 2, "key": "long", "label": "롱과열", "min": 0.030, "max": 0.134, "range": "+0.030~"},
+    {"level": 3, "key": "neutral", "label": "중립", "min": 0.008, "max": 0.030, "range": "+0.008~"},
+    {"level": 4, "key": "short", "label": "숏 우위", "min": -0.010, "max": 0.008, "range": "−0.010~"},
+    {"level": 5, "key": "capitulation", "label": "항복/바닥", "min": None, "max": -0.010, "range": "<−0.010"},
+]
+FUNDING_ZONE_SCALE = (
+    "극단 롱과열 ≥+0.134 / 롱과열 +0.030~0.134 / 중립 +0.008~0.030 / "
+    "숏 우위 −0.010~+0.008 / 항복·바닥 <−0.010 (%/일)"
+)
+FUNDING_BAND_NOTE = (
+    "구간 경계 = 2020~ Binance 8h 펀딩 일 합계 분포 정적 분위수 "
+    "(p5 −0.010 / p25 +0.008 / p50 +0.022 / p75 +0.030 / p95 +0.134 %/일)"
+)
+# OI 7일 변화 계산용 씨앗 (Binance S3 metrics 의 일별 마지막 OI USD, 2026-11-26~2026-12-26).
+# 워크플로가 처음 도는 날 7일 전 OI 가 없어 변화율을 못 내므로 최근 31일치를 넣어 둔다.
+FUNDING_OI_SEED = {
+    "2026-11-26": 5855249359,
+    "2026-11-27": 5892063508,
+    "2026-11-28": 5895366278,
+    "2026-11-29": 5858480603,
+    "2026-11-30": 6369691630,
+    "2026-12-01": 6107853424,
+    "2026-12-02": 6232511434,
+    "2026-12-03": 6222077160,
+    "2026-12-04": 5528066568,
+    "2026-12-05": 5296489712,
+    "2026-12-06": 4940337087,
+    "2026-12-07": 5122200051,
+    "2026-12-08": 5178243979,
+    "2026-12-09": 5182933064,
+    "2026-12-10": 5280916192,
+    "2026-12-11": 5060185094,
+    "2026-12-12": 5065338496,
+    "2026-12-13": 5051048756,
+    "2026-12-14": 4929293209,
+    "2026-12-15": 4864108696,
+    "2026-12-16": 4836978603,
+    "2026-12-17": 4997988822,
+    "2026-12-18": 5000995200,
+    "2026-12-19": 5403664846,
+    "2026-12-20": 5151155674,
+    "2026-12-21": 5254969386,
+    "2026-12-22": 5555124834,
+    "2026-12-23": 5434732649,
+    "2026-12-24": 5451313580,
+    "2026-12-25": 5626495093,
+    "2026-12-26": 5741553346,
 }
 
 HEADERS = {
@@ -849,6 +924,468 @@ def build_dvol():
     }
 
 
+# =========================================================
+# BTC 펀딩비 · 레버리지 (표시 전용 참고 · 점수 미반영)
+# =========================================================
+
+def previous_funding():
+    """기존 ma.json 의 funding 을 읽어 둔다 (API 장애 시 마지막 정상값 유지용)."""
+    try:
+        data = json.loads(MA_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("funding")
+    return value if isinstance(value, dict) and value.get("dailyPct") is not None else None
+
+
+def funding_zone(daily_pct):
+    """일 합계 펀딩(%/일)을 역방향 5단계 구간에 맞춘다 (1 극단 롱과열 ~ 5 항복/바닥)."""
+    for zone in FUNDING_ZONES:
+        low, high = zone["min"], zone["max"]
+        if (low is None or daily_pct >= low) and (high is None or daily_pct < high):
+            return zone
+    return FUNDING_ZONES[-1]
+
+
+def funding_percentile(values, current):
+    """분포에서 current 이하 값의 비율(%)"""
+    if not values:
+        return None
+    return sum(1 for value in values if value <= current) / len(values) * 100.0
+
+
+def fetch_funding_okx():
+    """OKX BTC-USDT-SWAP 8h 확정 펀딩(최근 ~96일) + 현재(미정산) 예상.
+
+    정산 이벤트 [{ts(ms), rate(8h 소수)}] 오래된 순과 현재 예상(rate·fundingTime)을 돌려준다.
+    """
+    res = SESSION.get(
+        FUNDING_OKX_HISTORY_URL,
+        params={"instId": FUNDING_OKX_INST, "limit": 400},
+        timeout=FUNDING_TIMEOUT,
+    )
+    res.raise_for_status()
+    payload = res.json()
+    if str(payload.get("code")) != "0":
+        raise RuntimeError(f"OKX error: {payload.get('msg') or payload.get('code')}")
+
+    events = []
+    for item in payload.get("data") or []:
+        try:
+            stamp = int(item["fundingTime"])
+            rate = float(item.get("realizedRate") or item.get("fundingRate"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        events.append({"ts": stamp, "rate": rate})
+    if len(events) < 30:
+        raise RuntimeError(f"OKX 펀딩 이력이 너무 적습니다: {len(events)}")
+    events.sort(key=lambda row: row["ts"])
+
+    current = None
+    try:
+        cur = SESSION.get(
+            FUNDING_OKX_CURRENT_URL,
+            params={"instId": FUNDING_OKX_INST},
+            timeout=FUNDING_TIMEOUT,
+        )
+        cur.raise_for_status()
+        data = cur.json().get("data") or []
+        if data:
+            current = {
+                "rate": float(data[0].get("fundingRate")),
+                "fundingTime": int(data[0].get("fundingTime") or 0),
+            }
+    except Exception as error:  # noqa: BLE001 - 현재 예상치는 없어도 계산은 된다
+        print(f"  WARNING: OKX 현재 펀딩 조회 실패(예상치 생략): {error}")
+
+    return events, current
+
+
+def fetch_funding_deribit():
+    """Deribit BTC-PERPETUAL 8h 펀딩(정산 시각 00·08·16 UTC 의 interest_8h). 최근 ~31일."""
+    end_ms = int(time.time() * 1000)
+    start_ms = end_ms - 32 * 86400 * 1000
+    res = SESSION.get(
+        FUNDING_DERIBIT_URL,
+        params={
+            "instrument_name": FUNDING_DERIBIT_INSTRUMENT,
+            "start_timestamp": start_ms,
+            "end_timestamp": end_ms,
+        },
+        timeout=FUNDING_TIMEOUT,
+    )
+    res.raise_for_status()
+    payload = res.json()
+    if payload.get("error"):
+        raise RuntimeError(f"Deribit error: {payload.get('error')}")
+
+    events = {}
+    for row in payload.get("result") or []:
+        try:
+            stamp = int(row["timestamp"])
+            rate = float(row["interest_8h"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        moment = datetime.fromtimestamp(stamp / 1000, timezone.utc)
+        if moment.minute != 0 or moment.hour not in (0, 8, 16):
+            continue
+        events[stamp] = rate
+    if len(events) < 30:
+        raise RuntimeError(f"Deribit 펀딩 이력이 너무 적습니다: {len(events)}")
+    return [{"ts": stamp, "rate": events[stamp]} for stamp in sorted(events)], None
+
+
+def fetch_funding_hyperliquid():
+    """Hyperliquid BTC 시간별 펀딩(최근 ~20일)을 8h 정산(00·08·16 UTC) 단위로 합친다."""
+    # fundingHistory 는 startTime 이후를 오래된 순으로 최대 500행까지만 준다(시간별 = 약 20.8일).
+    start_ms = int(time.time() * 1000) - 20 * 86400 * 1000
+    res = SESSION.post(
+        FUNDING_HYPERLIQUID_URL,
+        json={"type": "fundingHistory", "coin": "BTC", "startTime": start_ms},
+        timeout=FUNDING_TIMEOUT,
+    )
+    res.raise_for_status()
+    data = res.json()
+    if not isinstance(data, list):
+        raise RuntimeError("Hyperliquid fundingHistory 형식 오류")
+
+    buckets = {}
+    for row in data:
+        try:
+            stamp = int(row["time"])
+            rate = float(row["fundingRate"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        moment = datetime.fromtimestamp(stamp / 1000, timezone.utc)
+        # 00·08·16 UTC 정산 블록의 끝 시각으로 묶는다 (00:00~07:59 → 08:00 정산)
+        end_hour = ((moment.hour // 8) + 1) * 8
+        midnight = datetime(moment.year, moment.month, moment.day, tzinfo=timezone.utc)
+        end_ts = int((midnight + timedelta(hours=end_hour)).timestamp() * 1000)
+        buckets[end_ts] = buckets.get(end_ts, 0.0) + rate
+
+    now_ms = int(time.time() * 1000)
+    events = [{"ts": stamp, "rate": rate} for stamp, rate in sorted(buckets.items()) if stamp <= now_ms]
+    if len(events) < 30:
+        raise RuntimeError(f"Hyperliquid 펀딩 이력이 너무 적습니다: {len(events)}")
+    return events, None
+
+
+def fetch_oi_binance(now_utc):
+    """Binance 공개 아카이브 S3 일별 metrics zip (D-1 시도 → 미게시(403/404)면 D-2).
+
+    OI(USD)·계좌 롱/숏 비율(5분 값 일 평균)을 돌려준다. Binance REST API 는 미국 IP 에서 451 이다.
+    """
+    last_error = None
+    for days_back in (1, 2):
+        day = (now_utc - timedelta(days=days_back)).date().isoformat()
+        url = FUNDING_BINANCE_METRICS_URL.format(date=day)
+        try:
+            res = SESSION.get(url, timeout=FUNDING_TIMEOUT)
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            continue
+        if res.status_code in (403, 404):
+            # 주말·휴장일이거나 아직 게시 전 (D+1 06:35~07:20 UTC 게시)
+            last_error = RuntimeError(f"HTTP {res.status_code} ({day})")
+            continue
+        res.raise_for_status()
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(res.content))
+            names = [name for name in archive.namelist() if name.endswith(".csv")]
+            if not names:
+                raise RuntimeError("metrics CSV 없음")
+            text = archive.read(names[0]).decode("utf-8")
+        except Exception as error:  # noqa: BLE001
+            last_error = error
+            continue
+
+        # 파일 안 행 순서가 시간순이 아니고, 그날의 일별 기준행은 create_time 이 00:00:00 인 행이다.
+        # (연구 시드(oiHistory)·README의 일별 OI 분포와 같은 기준을 쓰려고 그 행을 우선한다)
+        daily_time = ""
+        daily_oi_usd = None
+        daily_oi_btc = None
+        latest_time = ""
+        latest_oi_usd = None
+        latest_oi_btc = None
+        lsr_values = []
+        for row in csv.DictReader(io.StringIO(text)):
+            stamp = (row.get("create_time") or "").strip()
+            try:
+                lsr_value = float(row.get("count_long_short_ratio"))
+            except (TypeError, ValueError):
+                lsr_value = None
+            if lsr_value is not None and lsr_value > 0:
+                lsr_values.append(lsr_value)
+            try:
+                oi_usd = float(row.get("sum_open_interest_value"))
+            except (TypeError, ValueError):
+                oi_usd = None
+            try:
+                oi_btc = float(row.get("sum_open_interest"))
+            except (TypeError, ValueError):
+                oi_btc = None
+            if stamp.endswith(" 00:00:00") and oi_usd:
+                daily_time, daily_oi_usd, daily_oi_btc = stamp, oi_usd, oi_btc
+            if stamp >= latest_time and oi_usd:
+                latest_time, latest_oi_usd, latest_oi_btc = stamp, oi_usd, oi_btc
+        oi_usd = daily_oi_usd or latest_oi_usd
+        oi_btc = daily_oi_btc if daily_oi_usd else latest_oi_btc
+        if not oi_usd or not lsr_values:
+            last_error = RuntimeError(f"metrics 값 없음 ({day})")
+            continue
+        return {
+            "date": day,
+            "oiUsd": oi_usd,
+            "oiBtc": oi_btc,
+            "lsr": round(sum(lsr_values) / len(lsr_values), 2),
+            "lsrBasis": "계좌 롱/숏 비율 (5분 값 일 평균)",
+            "source": "Binance 공개 아카이브",
+        }
+    raise RuntimeError(f"Binance metrics zip 없음: {last_error}")
+
+
+def fetch_oi_okx():
+    """OKX Rubik 일별 OI(USD)·계좌 롱/숏 비율 — Binance 아카이브 폴백."""
+    res = SESSION.get(
+        FUNDING_OKX_OI_URL,
+        params={"instId": FUNDING_OKX_INST, "period": "1D", "limit": 100},
+        timeout=FUNDING_TIMEOUT,
+    )
+    res.raise_for_status()
+    payload = res.json()
+    if str(payload.get("code")) != "0":
+        raise RuntimeError(f"OKX Rubik OI error: {payload.get('msg') or payload.get('code')}")
+
+    history = {}
+    for row in payload.get("data") or []:
+        try:
+            stamp = int(row[0])
+            oi_usd = float(row[3])
+        except (TypeError, ValueError, IndexError):
+            continue
+        # OKX 일별 통계의 기준일은 UTC+8 자정(= UTC 16:00)이다
+        day = (datetime.fromtimestamp(stamp / 1000, timezone.utc) + timedelta(hours=8)).date()
+        if oi_usd > 0:
+            history[day.isoformat()] = oi_usd
+    if not history:
+        raise RuntimeError("OKX Rubik OI 값 없음")
+
+    days = sorted(history)
+    latest = days[-1]
+    oi_usd = history[latest]
+    target = (datetime.fromisoformat(latest) - timedelta(days=7)).date()
+    ref_days = [day for day in days if day <= target.isoformat()]
+    chg7 = None
+    if ref_days and (target - datetime.fromisoformat(ref_days[-1]).date()).days <= 3:
+        ref = history[ref_days[-1]]
+        if ref > 0:
+            chg7 = (oi_usd / ref - 1.0) * 100.0
+
+    lsr = None
+    try:
+        lres = SESSION.get(
+            FUNDING_OKX_LSR_URL,
+            params={"ccy": "BTC", "period": "1D", "limit": 7},
+            timeout=FUNDING_TIMEOUT,
+        )
+        lres.raise_for_status()
+        ldata = lres.json().get("data") or []
+        if ldata:
+            lsr = float(ldata[0][1])
+    except Exception as error:  # noqa: BLE001 - L/S 없이도 카드는 보여 준다
+        print(f"  WARNING: OKX 롱/숏 비율 조회 실패(생략): {error}")
+
+    return {
+        "date": latest,
+        "oiUsd": oi_usd,
+        "oiBtc": None,
+        "lsr": round(lsr, 2) if lsr else None,
+        "lsrBasis": "계좌 롱/숏 비율 (OKX 일별)" if lsr else None,
+        "chg7Pct": chg7,
+        "source": "OKX Rubik",
+    }
+
+
+def fetch_oi_hyperliquid():
+    """Hyperliquid 현재 OI(USD) — 마지막 폴백 (7일 변화·L/S 없음)."""
+    res = SESSION.post(
+        FUNDING_HYPERLIQUID_URL,
+        json={"type": "metaAndAssetCtxs"},
+        timeout=FUNDING_TIMEOUT,
+    )
+    res.raise_for_status()
+    payload = res.json()
+    if not isinstance(payload, list) or len(payload) != 2:
+        raise RuntimeError("Hyperliquid metaAndAssetCtxs 형식 오류")
+    universe = (payload[0] or {}).get("universe") or []
+    contexts = payload[1] or []
+    for index, meta in enumerate(universe):
+        if meta.get("name") != "BTC" or index >= len(contexts):
+            continue
+        ctx = contexts[index]
+        try:
+            oi_btc = float(ctx.get("openInterest") or 0)
+            mark = float(ctx.get("markPx") or 0)
+        except (TypeError, ValueError):
+            continue
+        if oi_btc > 0 and mark > 0:
+            return {
+                "date": datetime.now(timezone.utc).date().isoformat(),
+                "oiUsd": oi_btc * mark,
+                "oiBtc": oi_btc,
+                "lsr": None,
+                "lsrBasis": None,
+                "chg7Pct": None,
+                "source": "Hyperliquid",
+            }
+    raise RuntimeError("Hyperliquid BTC 컨텍스트 없음")
+
+
+def funding_oi_history(previous):
+    """OI 7일 변화 계산용 일별 OI(USD) 이력: 시드 + 직전 funding 블록의 oiHistory."""
+    history = dict(FUNDING_OI_SEED)
+    if isinstance(previous, dict):
+        for item in previous.get("oiHistory") or []:
+            try:
+                day = str(item["date"])
+                value = float(item["oiUsd"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if value > 0:
+                history[day] = value
+    return history
+
+
+def funding_oi_chg7(history, day_str, oi_usd):
+    """7일 전(없으면 3일 안쪽으로 더 앞선 날) OI 대비 변화율(%)"""
+    target = (datetime.fromisoformat(day_str) - timedelta(days=7)).date()
+    candidates = sorted(day for day in history if day <= target.isoformat())
+    if not candidates:
+        return None
+    ref_day = candidates[-1]
+    if (target - datetime.fromisoformat(ref_day).date()).days > 3:
+        return None
+    ref = history.get(ref_day)
+    if not ref:
+        return None
+    return (oi_usd / ref - 1.0) * 100.0
+
+
+def build_funding(previous=None):
+    """BTC 펀딩비·레버리지 참고 블록을 만든다.
+
+    펀딩 이력을 어느 출처에서도 못 구하면 None (호출부가 직전 funding 블록을 유지한다).
+    OI·L/S 를 못 구하면 직전 블록 값(없으면 시드)을 그대로 둔다.
+    """
+    events = None
+    current = None
+    funding_source = None
+    last_error = None
+    for name, fetcher in (
+        ("OKX", fetch_funding_okx),
+        ("Deribit", fetch_funding_deribit),
+        ("Hyperliquid", fetch_funding_hyperliquid),
+    ):
+        try:
+            events, current = fetcher()
+            funding_source = name
+            break
+        except Exception as error:  # noqa: BLE001 - 다음 폴백으로 넘어간다
+            last_error = error
+            print(f"  WARNING: 펀딩비 {name} 실패: {error}")
+    if not events:
+        print(f"  WARNING: 펀딩비를 받지 못했습니다: {last_error}")
+        return None
+
+    latest = events[-1]
+    latest_date = datetime.fromtimestamp(latest["ts"] / 1000, timezone.utc).date().isoformat()
+    first_date = datetime.fromtimestamp(events[0]["ts"] / 1000, timezone.utc).date().isoformat()
+    last8h_pct = latest["rate"] * 100.0
+    daily_pct = sum(row["rate"] for row in events[-3:]) * 100.0
+
+    # 24h 합(8h×3) 롤링 분포 → 최근 90일(270개) 안에서 현재값 이하 비율
+    trailing = [
+        sum(row["rate"] for row in events[index - 2:index + 1]) * 100.0
+        for index in range(2, len(events))
+    ]
+    window = trailing[-int(FUNDING_PCTILE_DAYS * 3):]
+    pctile = funding_percentile(window, daily_pct)
+    chg7 = (
+        sum(row["rate"] for row in events[-FUNDING_CHG7_EVENTS:]) * 100.0
+        if len(events) >= FUNDING_CHG7_EVENTS else None
+    )
+    zone = funding_zone(daily_pct)
+
+    # OI · L/S — Binance 아카이브 → OKX Rubik → Hyperliquid
+    now_utc = datetime.now(timezone.utc)
+    oi_data = None
+    oi_source = None
+    for name, fetcher in (
+        ("Binance", lambda: fetch_oi_binance(now_utc)),
+        ("OKX", fetch_oi_okx),
+        ("Hyperliquid", fetch_oi_hyperliquid),
+    ):
+        try:
+            oi_data = fetcher()
+            oi_source = name
+            break
+        except Exception as error:  # noqa: BLE001 - 다음 폴백으로 넘어간다
+            print(f"  WARNING: OI·L/S {name} 실패: {error}")
+
+    history = funding_oi_history(previous)
+    oi_usd = oi_chg7_pct = lsr = oi_date = lsr_basis = None
+    if oi_data:
+        oi_usd = round(oi_data["oiUsd"], 0)
+        oi_date = oi_data["date"]
+        lsr = oi_data.get("lsr")
+        lsr_basis = oi_data.get("lsrBasis")
+        if oi_source == "Binance":
+            history[oi_date] = oi_data["oiUsd"]
+            oi_chg7_pct = funding_oi_chg7(history, oi_date, oi_data["oiUsd"])
+        else:
+            oi_chg7_pct = oi_data.get("chg7Pct")
+    elif isinstance(previous, dict):
+        # OI·L/S 를 못 구하면 직전 블록의 값을 그대로 둔다
+        oi_usd = previous.get("oiUsd")
+        oi_chg7_pct = previous.get("oiChg7Pct")
+        lsr = previous.get("lsr")
+        oi_date = previous.get("oiDate")
+        lsr_basis = previous.get("lsrBasis")
+        oi_source = "이전 값 유지"
+
+    recent = sorted(history.items())[-FUNDING_OI_HISTORY_KEEP:]
+    block = {
+        "date": latest_date,
+        "last8hPct": round(last8h_pct, 4),
+        "dailyPct": round(daily_pct, 4),
+        "pctile90d": round(pctile, 1) if pctile is not None else None,
+        "chg7": round(chg7, 4) if chg7 is not None else None,
+        "zone": zone["label"],
+        "zoneLevel": zone["level"],
+        "zoneKey": zone["key"],
+        "zoneRange": zone["range"],
+        "zoneScale": FUNDING_ZONE_SCALE,
+        "bandNote": FUNDING_BAND_NOTE,
+        "oiUsd": oi_usd,
+        "oiChg7Pct": round(oi_chg7_pct, 1) if oi_chg7_pct is not None else None,
+        "lsr": lsr,
+        "lsrBasis": lsr_basis,
+        "oiDate": oi_date,
+        "oiHistory": [{"date": day, "oiUsd": round(float(value), 0)} for day, value in recent],
+        "historyDays": len(events),
+        "historyFrom": first_date,
+        "source": f"{funding_source} 8h 펀딩 · {oi_source} OI/L/S" if oi_source else f"{funding_source} 8h 펀딩",
+        "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    if current and current.get("rate") is not None:
+        block["current8hPct"] = round(current["rate"] * 100.0, 4)
+        if current.get("fundingTime"):
+            block["nextFundingAt"] = datetime.fromtimestamp(
+                current["fundingTime"] / 1000, timezone.utc
+            ).isoformat(timespec="seconds")
+    return block
+
+
 def main():
     generated_at = datetime.now(timezone.utc)
     symbols = {}
@@ -893,6 +1430,15 @@ def main():
                 )
             print("  기존 ma.json 의 델타 프라이스 값을 유지합니다.")
 
+    print("== BTC 펀딩비·레버리지 (참고)")
+    funding = build_funding(previous_funding())
+    if funding is None:
+        # 일시적인 API 장애로 카드가 비지 않도록 마지막 정상값을 그대로 쓴다.
+        funding = previous_funding()
+        if funding:
+            funding = dict(funding, carriedOver=True)
+            print("  기존 ma.json 의 펀딩비·레버리지 값을 유지합니다.")
+
     payload = {
         "updatedAt": generated_at.isoformat(timespec="seconds"),
         "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
@@ -919,6 +1465,9 @@ def main():
 
     if delta_price:
         payload["deltaPrice"] = delta_price
+
+    if funding:
+        payload["funding"] = funding
 
     MA_FILE.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
@@ -980,6 +1529,22 @@ def main():
             )
         except (TypeError, ValueError):
             pass
+
+    if funding:
+        oi_part = "OI —"
+        if funding.get("oiUsd") is not None:
+            change = funding.get("oiChg7Pct")
+            oi_part = (
+                f"OI ${float(funding['oiUsd']) / 1e9:.2f}B ({funding.get('oiDate')}) "
+                f"7일 {change if change is not None else '—'}%"
+            )
+        print(
+            f"  펀딩비: {funding.get('date')} 8h {funding.get('last8hPct')}% · "
+            f"일 합계 {funding.get('dailyPct')}% ({funding.get('zone')} {funding.get('zoneLevel')}/5) · "
+            f"90일 백분위 {funding.get('pctile90d')}% · 7일 {funding.get('chg7')}% · "
+            f"{oi_part} · L/S {funding.get('lsr')}" +
+            (" [이전 값 유지]" if funding.get("carriedOver") else "")
+        )
 
 
 if __name__ == "__main__":

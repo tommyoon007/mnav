@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T06:17:33+00:00",
+  "updatedAt": "2026-12-27T11:57:42+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -36,10 +36,10 @@
     "BTC-USD": {
       "name": "비트코인 (BTC-USD)",
       "currency": "USD",
-      "lastPrice": 49856.1289,
-      "lastDailyDate": "2026-12-25",
+      "lastPrice": 49297.6445,
+      "lastDailyDate": "2026-12-26",
       "lastWeeklyDate": "2026-12-14",
-      "dailyBars": 3652,
+      "dailyBars": 3653,
       "weeklyBars": 639,
       "weekly": {
         "50": {
@@ -586,7 +586,7 @@
     "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-27T06:17:34+00:00",
+    "updatedAt": "2026-12-27T11:57:43+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
@@ -674,14 +674,14 @@
   },
   "dvol": {
     "date": "2026-12-27",
-    "close": 61.7,
-    "chg7Pct": -11.5,
+    "close": 62.6,
+    "chg7Pct": -10.1,
     "chg7From": {
       "date": "2026-12-20",
       "close": 69.7
     },
     "pctile1y": 93.7,
-    "pctileAll": 65.0,
+    "pctileAll": 66.7,
     "zone": "보통",
     "zoneLevel": 3,
     "zoneKey": "normal",
@@ -694,7 +694,7 @@
     "yearHigh": 132.2,
     "yearLow": 33.6,
     "source": "Deribit BTC Volatility Index (DVOL, 1D)",
-    "updatedAt": "2026-12-27T06:17:35+00:00"
+    "updatedAt": "2026-12-27T11:57:44+00:00"
   },
   "deltaPrice": {
     "date": "2026-12-26",
@@ -709,5 +709,155 @@
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
     "source": "실현가격 Explore21 (CC BY 4.0) · 유통량 Blockchain.com"
+  },
+  "funding": {
+    "date": "2026-12-27",
+    "last8hPct": 0.0035,
+    "dailyPct": 0.0069,
+    "pctile90d": 29.3,
+    "chg7": 0.0799,
+    "zone": "숏 우위",
+    "zoneLevel": 4,
+    "zoneKey": "short",
+    "zoneRange": "−0.010~",
+    "zoneScale": "극단 롱과열 ≥+0.134 / 롱과열 +0.030~0.134 / 중립 +0.008~0.030 / 숏 우위 −0.010~+0.008 / 항복·바닥 <−0.010 (%/일)",
+    "bandNote": "구간 경계 = 2020~ Binance 8h 펀딩 일 합계 분포 정적 분위수 (p5 −0.010 / p25 +0.008 / p50 +0.022 / p75 +0.030 / p95 +0.134 %/일)",
+    "oiUsd": 5741553346.0,
+    "oiChg7Pct": 6.3,
+    "lsr": 1.42,
+    "lsrBasis": "계좌 롱/숏 비율 (5분 값 일 평균)",
+    "oiDate": "2026-12-26",
+    "oiHistory": [
+      {
+        "date": "2026-11-26",
+        "oiUsd": 5855249359.0
+      },
+      {
+        "date": "2026-11-27",
+        "oiUsd": 5892063508.0
+      },
+      {
+        "date": "2026-11-28",
+        "oiUsd": 5895366278.0
+      },
+      {
+        "date": "2026-11-29",
+        "oiUsd": 5858480603.0
+      },
+      {
+        "date": "2026-11-30",
+        "oiUsd": 6369691630.0
+      },
+      {
+        "date": "2026-12-01",
+        "oiUsd": 6107853424.0
+      },
+      {
+        "date": "2026-12-02",
+        "oiUsd": 6232511434.0
+      },
+      {
+        "date": "2026-12-03",
+        "oiUsd": 6222077160.0
+      },
+      {
+        "date": "2026-12-04",
+        "oiUsd": 5528066568.0
+      },
+      {
+        "date": "2026-12-05",
+        "oiUsd": 5296489712.0
+      },
+      {
+        "date": "2026-12-06",
+        "oiUsd": 4940337087.0
+      },
+      {
+        "date": "2026-12-07",
+        "oiUsd": 5122200051.0
+      },
+      {
+        "date": "2026-12-08",
+        "oiUsd": 5178243979.0
+      },
+      {
+        "date": "2026-12-09",
+        "oiUsd": 5182933064.0
+      },
+      {
+        "date": "2026-12-10",
+        "oiUsd": 5280916192.0
+      },
+      {
+        "date": "2026-12-11",
+        "oiUsd": 5060185094.0
+      },
+      {
+        "date": "2026-12-12",
+        "oiUsd": 5065338496.0
+      },
+      {
+        "date": "2026-12-13",
+        "oiUsd": 5051048756.0
+      },
+      {
+        "date": "2026-12-14",
+        "oiUsd": 4929293209.0
+      },
+      {
+        "date": "2026-12-15",
+        "oiUsd": 4864108696.0
+      },
+      {
+        "date": "2026-12-16",
+        "oiUsd": 4836978603.0
+      },
+      {
+        "date": "2026-12-17",
+        "oiUsd": 4997988822.0
+      },
+      {
+        "date": "2026-12-18",
+        "oiUsd": 5000995200.0
+      },
+      {
+        "date": "2026-12-19",
+        "oiUsd": 5403664846.0
+      },
+      {
+        "date": "2026-12-20",
+        "oiUsd": 5151155674.0
+      },
+      {
+        "date": "2026-12-21",
+        "oiUsd": 5254969386.0
+      },
+      {
+        "date": "2026-12-22",
+        "oiUsd": 5555124834.0
+      },
+      {
+        "date": "2026-12-23",
+        "oiUsd": 5434732649.0
+      },
+      {
+        "date": "2026-12-24",
+        "oiUsd": 5451313580.0
+      },
+      {
+        "date": "2026-12-25",
+        "oiUsd": 5626495093.0
+      },
+      {
+        "date": "2026-12-26",
+        "oiUsd": 5741553346.0
+      }
+    ],
+    "historyDays": 288,
+    "historyFrom": "2026-09-22",
+    "source": "OKX 8h 펀딩 · Binance OI/L/S",
+    "updatedAt": "2026-12-27T11:57:47+00:00",
+    "current8hPct": -0.0009,
+    "nextFundingAt": "2026-12-27T16:00:00+00:00"
   }
 }

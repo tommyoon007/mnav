@@ -1238,6 +1238,171 @@
         if (rangeSubEl) rangeSubEl.textContent = "최근 1년 최저 ~ 최고";
     }
 
+    // ── ⛽ BTC 펀딩비·레버리지 카드 ──────────────────────────────
+    // ma.json 의 funding (OKX 8h 펀딩 · Binance 공개 아카이브 OI/L/S) 만 쓴다. 표시 전용 참고 지표(점수 미반영).
+    // 5단계는 역방향: 1 극단 롱과열 ↔ 3 중립 ↔ 5 항복/바닥 체크 — 경계는 2020~ Binance 일 합계 분포의 정적 분위수.
+    var FUNDING_ZONES = [
+        { level: 1, label: "극단 롱과열", range: "≥+0.134", full: "≥+0.134", color: "#ff453a" },
+        { level: 2, label: "롱과열", range: "+0.030~", full: "+0.030~0.134", color: "#ff9f0a" },
+        { level: 3, label: "중립", range: "+0.008~", full: "+0.008~0.030", color: "#ffd60a" },
+        { level: 4, label: "숏 우위", range: "−0.010~", full: "−0.010~+0.008", color: "#58a6ff" },
+        { level: 5, label: "항복/바닥", range: "<−0.010", full: "<−0.010", color: "#3fb950" }
+    ];
+
+    function fundingZoneOf(level) {
+        var found = null;
+        FUNDING_ZONES.forEach(function (z) { if (z.level === level) found = z; });
+        return found;
+    }
+
+    function fundingGaugeHtml(level) {
+        var out = "";
+        FUNDING_ZONES.forEach(function (z) {
+            var cls = "fd-seg" + (level === z.level ? " on cur" : "");
+            out += '<div class="' + cls + '" style="color:' + z.color + '">' +
+                '<i></i><span>' + z.label + '</span><b>' + z.range + '</b></div>';
+        });
+        return out;
+    }
+
+    function fmtSignedPct(value, digits) {
+        if (!Number.isFinite(value)) return "—";
+        var sign = value > 0 ? "+" : "";
+        return sign + value.toFixed(digits) + "%";
+    }
+
+    function renderFunding() {
+        if (!el("fundingCard")) return;
+
+        var bigEl = el("fdBig");
+        var subEl = el("fdSub");
+        var dateBadge = el("fdDateBadge");
+        var zoneBadge = el("fdZoneBadge");
+        var gaugeEl = el("fdGauge");
+        var last8hEl = el("fdLast8hVal");
+        var last8hSubEl = el("fdLast8hSub");
+        var dailyEl = el("fdDailyVal");
+        var dailySubEl = el("fdDailySub");
+        var pctEl = el("fdPctVal");
+        var pctSubEl = el("fdPctSub");
+        var chg7El = el("fdChg7Val");
+        var chg7SubEl = el("fdChg7Sub");
+        var oiEl = el("fdOiVal");
+        var oiSubEl = el("fdOiSub");
+        var lsrEl = el("fdLsrVal");
+        var lsrSubEl = el("fdLsrSub");
+
+        var fd = state.ma && state.ma.funding;
+        var daily = fd ? Number(fd.dailyPct) : NaN;
+
+        if (!fd || !Number.isFinite(daily)) {
+            var message = state.maError
+                ? "ma.json 을 불러오지 못했습니다."
+                : state.ma ? "ma.json 에 funding 데이터가 없습니다." : "ma.json 확인 중…";
+            if (dateBadge) { dateBadge.textContent = "펀딩비 없음"; dateBadge.style.color = state.maError ? "#ff4d4d" : ""; }
+            if (zoneBadge) { zoneBadge.textContent = "—"; zoneBadge.style.color = ""; }
+            if (bigEl) { bigEl.textContent = "—"; bigEl.style.color = "#8b949e"; }
+            if (subEl) subEl.textContent = message;
+            if (gaugeEl) { gaugeEl.innerHTML = fundingGaugeHtml(0); gaugeEl.setAttribute("aria-label", "펀딩비 5단계 게이지"); }
+            [last8hEl, dailyEl, pctEl, chg7El, oiEl, lsrEl].forEach(function (node) {
+                if (node) { node.textContent = "—"; node.style.color = "#e6edf3"; }
+            });
+            if (last8hSubEl) last8hSubEl.textContent = "최근 정산";
+            if (dailySubEl) dailySubEl.textContent = "8h × 3회 합";
+            if (pctSubEl) pctSubEl.textContent = "최근 90일 중 현재값 이하 비율";
+            if (chg7SubEl) chg7SubEl.textContent = "최근 7일 합";
+            if (oiSubEl) oiSubEl.textContent = "—";
+            if (lsrSubEl) lsrSubEl.textContent = "—";
+            return;
+        }
+
+        var level = Number(fd.zoneLevel);
+        var zone = fundingZoneOf(level) || FUNDING_ZONES[2];
+        var last8h = Number(fd.last8hPct);
+        var pctile = Number(fd.pctile90d);
+        var chg7 = Number(fd.chg7);
+        var oiUsd = Number(fd.oiUsd);
+        var oiChg = Number(fd.oiChg7Pct);
+        var lsr = Number(fd.lsr);
+
+        if (dateBadge) {
+            dateBadge.textContent = (fd.date || "—") + " 기준" + (fd.carriedOver ? " ⚠️" : "");
+            dateBadge.style.color = fd.carriedOver ? "#ff9f0a" : "";
+            dateBadge.title = "ma.json 매일 갱신 · " + (fd.source || "OKX · Binance");
+        }
+        if (zoneBadge) {
+            zoneBadge.textContent = (fd.zone || zone.label) + " · " + level + "/5";
+            zoneBadge.style.color = zone.color;
+        }
+        if (bigEl) {
+            bigEl.textContent = fmtSignedPct(daily, 4);
+            bigEl.style.color = zone.color;
+        }
+        if (subEl) {
+            var bits = ["일 합계 (24h)", (fd.zone || zone.label) + " 구간 (" + zone.full + " %/일)"];
+            if (Number.isFinite(pctile)) bits.push("90일 백분위 " + Math.round(pctile) + "%");
+            subEl.textContent = bits.join(" · ");
+        }
+        if (gaugeEl) {
+            gaugeEl.innerHTML = fundingGaugeHtml(level);
+            gaugeEl.setAttribute(
+                "aria-label",
+                "펀딩비 5단계 게이지 " + level + "/5 " + (fd.zone || zone.label) +
+                " — 일 합계 " + fmtSignedPct(daily, 4)
+            );
+        }
+
+        var signColor = function (value) {
+            if (!Number.isFinite(value)) return "#e6edf3";
+            if (value > 0) return "#ff9f0a";
+            if (value < 0) return "#58a6ff";
+            return "#8b949e";
+        };
+
+        if (last8hEl) {
+            last8hEl.textContent = fmtSignedPct(last8h, 4);
+            last8hEl.style.color = signColor(last8h);
+        }
+        if (last8hSubEl) {
+            last8hSubEl.textContent = (fd.date ? String(fd.date).slice(5) + " " : "") + "정산 확정";
+        }
+        if (dailyEl) {
+            dailyEl.textContent = fmtSignedPct(daily, 4);
+            dailyEl.style.color = zone.color;
+        }
+        if (dailySubEl) dailySubEl.textContent = "8h × 3회(24h) 합";
+        if (pctEl) pctEl.textContent = Number.isFinite(pctile) ? pctile.toFixed(1) + "%" : "—";
+        if (pctSubEl) {
+            pctSubEl.textContent = fd.historyFrom
+                ? "최근 90일 · " + String(fd.historyFrom).slice(5) + "~"
+                : "최근 90일 중 현재값 이하 비율";
+        }
+        if (chg7El) {
+            chg7El.textContent = fmtSignedPct(chg7, 4);
+            chg7El.style.color = signColor(chg7);
+        }
+        if (chg7SubEl) chg7SubEl.textContent = "최근 7일(8h×21) 누적";
+
+        if (oiEl) {
+            oiEl.textContent = Number.isFinite(oiUsd) && oiUsd > 0 ? "$" + (oiUsd / 1e9).toFixed(2) + "B" : "—";
+            oiEl.style.color = "#e6edf3";
+        }
+        if (oiSubEl) {
+            var oiBits = [];
+            if (Number.isFinite(oiChg)) {
+                oiBits.push("7일 " + (oiChg > 0 ? "▲ +" : oiChg < 0 ? "▼ " : "± ") + oiChg.toFixed(1) + "%");
+            }
+            if (fd.oiDate) oiBits.push(String(fd.oiDate).slice(5) + " 기준");
+            oiSubEl.textContent = oiBits.length ? oiBits.join(" · ") : "—";
+            oiSubEl.style.color = signColor(oiChg);
+        }
+        if (lsrEl) {
+            lsrEl.textContent = Number.isFinite(lsr) && lsr > 0 ? lsr.toFixed(2) : "—";
+            lsrEl.style.color = "#e6edf3";
+        }
+        if (lsrSubEl) lsrSubEl.textContent = fd.lsrBasis ? fd.lsrBasis : "롱 ÷ 숏";
+    }
+
     function renderBadge() {
         var badge = el("maUpdatedBadge");
         if (!badge) return;
@@ -1264,6 +1429,7 @@
             renderMvrv();
             renderFearGreed();
             renderDvol();
+            renderFunding();
             return;
         }
         renderBadge();
@@ -1271,6 +1437,7 @@
         renderMvrv();
         renderFearGreed();
         renderDvol();
+        renderFunding();
     }
 
     // ── 주기 실행 ──────────────────────────────────────────
