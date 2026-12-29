@@ -1,20 +1,20 @@
 {
   "btcHoldings": 855000,
   "adso": 485.166,
-  "fdso": 459.554,
+  "fdso": 459.555,
   "usdAssetsUsdB": 4.783,
   "debtUsdB": 6.714,
   "preferredUsdB": 10.995,
   "usdReserveUsdB": 3.645,
   "usdCashUsdB": 1.138,
-  "asOf": "2026-12-21",
-  "updatedAt": "2026-12-28T21:51:06.692161+00:00",
+  "asOf": "2026-12-28",
+  "updatedAt": "2026-12-29T06:51:40.050257+00:00",
   "dataVersion": 2,
-  "source": "Strategy.com API",
+  "source": "Strategy.com API + SEC 8-K",
   "last8K": {
-    "filingDate": "2026-12-21",
-    "accession": "0001193125-26-504333",
-    "document": "mstr-20261221.htm"
+    "filingDate": "2026-12-28",
+    "accession": "0001193125-26-509243",
+    "document": "mstr-20261228.htm"
   },
   "notes": "btcHoldings / ADSO / FDSO / USD Assets / Debt / Preferred 는 Strategy.com 대시보드 (주간 8-K 로 갱신) 기준. USD Assets = USD Reserve + USD Cash."
 }
