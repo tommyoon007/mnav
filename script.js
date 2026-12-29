@@ -63,11 +63,11 @@ async function fetchRepoLivePrices() {
 //   · MSTR 주가($65.90)가 남은 전환사채 전환가보다 낮아 전부 OTM → FDSO < ADSO 가 정상(기본 450.764M + 옵션 3.077M + RSU 0.840M = FDSO 454.681M).
 const DEFAULT_DATA = {
     btcHoldings: 855000,      // 보유 BTC 수량
-    adso: 480.293,           // Assumed Diluted Shares Outstanding (M) — Gross BTC/Share의 분모
-    fdso: 454.682,           // Fully Diluted Shares Outstanding (M) — Net BPS·mNAV의 분모
-    usdAssetsUsdB: 4.738,    // 현금 및 USD 자산 ($B) — Strategy.com USD Reserve 3,658 + USD Cash 1,080
+    adso: 485.166,           // Assumed Diluted Shares Outstanding (M) — Gross BTC/Share의 분모
+    fdso: 459.555,           // Fully Diluted Shares Outstanding (M) — Net BPS·mNAV의 분모
+    usdAssetsUsdB: 4.783,    // 현금 및 USD 자산 ($B) — Strategy.com USD Reserve 3,658 + USD Cash 1,080
     debtUsdB: 6.714,         // 총 부채 ($B) — Strategy.com Debt 6,714
-    preferredUsdB: 11.241    // 우선주/Convertible Preferred ($B) — Strategy.com Pref 11,241
+    preferredUsdB: 10.995    // 우선주/Convertible Preferred ($B) — Strategy.com Pref 11,241
 };
 
 let currentData = { ...DEFAULT_DATA };
