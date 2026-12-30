@@ -64,7 +64,7 @@ async function fetchRepoLivePrices() {
 const DEFAULT_DATA = {
     btcHoldings: 855000,      // 보유 BTC 수량
     adso: 485.166,           // Assumed Diluted Shares Outstanding (M) — Gross BTC/Share의 분모
-    fdso: 459.555,           // Fully Diluted Shares Outstanding (M) — Net BPS·mNAV의 분모
+    fdso: 459.554,           // Fully Diluted Shares Outstanding (M) — Net BPS·mNAV의 분모
     usdAssetsUsdB: 4.783,    // 현금 및 USD 자산 ($B) — Strategy.com USD Reserve 3,658 + USD Cash 1,080
     debtUsdB: 6.714,         // 총 부채 ($B) — Strategy.com Debt 6,714
     preferredUsdB: 10.995    // 우선주/Convertible Preferred ($B) — Strategy.com Pref 11,241
