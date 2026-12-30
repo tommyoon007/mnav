@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T07:32:27+00:00",
+  "updatedAt": "2026-12-30T06:58:39+00:00",
   "source": "Yahoo Finance chart API (BTC-USD 1d / 1wk, 일봉 10년 · 주봉 12년)",
   "note": "prevSum = 확정 봉 N-1개 종가 합. 실시간 SMA = (prevSum + 실시간가) / N. 진행 중인 오늘 일봉·이번 주 주봉은 확정 봉에서 제외.",
   "periods": {
@@ -39,7 +39,7 @@
       "lastPrice": 48965.0312,
       "lastDailyDate": "2026-12-28",
       "lastWeeklyDate": "2026-12-21",
-      "dailyBars": 3653,
+      "dailyBars": 3652,
       "weeklyBars": 639,
       "weekly": {
         "50": {
@@ -200,18 +200,10 @@
     }
   },
   "mvrvZ": {
-    "date": "2026-12-27",
-    "zScore": -0.0054,
-    "btcClose": 49250.89,
+    "date": "2026-12-29",
+    "zScore": -0.0405,
+    "btcClose": 48026.0,
     "history": [
-      {
-        "date": "2026-09-29",
-        "z": 0.9647
-      },
-      {
-        "date": "2026-09-30",
-        "z": 0.9621
-      },
       {
         "date": "2026-10-01",
         "z": 1.0024
@@ -563,12 +555,20 @@
       {
         "date": "2026-12-27",
         "z": -0.0054
+      },
+      {
+        "date": "2026-12-28",
+        "z": -0.0113
+      },
+      {
+        "date": "2026-12-29",
+        "z": -0.0405
       }
     ],
     "historyShowDays": 30,
-    "slope": 3.2285e-05,
+    "slope": 2.91867e-05,
     "slopeBasis": "최근 5일 회귀",
-    "realizedPrice": 49418.52,
+    "realizedPrice": 49412.69,
     "historyLows": [
       {
         "label": "2015",
@@ -583,35 +583,34 @@
         "z": -0.34
       }
     ],
-    "source": "Explore21 (CC BY 4.0)",
-    "carriedOver": true
+    "source": "Explore21 (CC BY 4.0)"
   },
   "fearGreed": {
-    "updatedAt": "2026-12-29T07:32:44+00:00",
+    "updatedAt": "2026-12-30T06:58:40+00:00",
     "scale": "0 극단적 공포 ~ 100 극단적 탐욕",
     "source": "CoinMarketCap · Alternative.me",
     "cmc": {
       "score": 13,
       "label": "극단적 공포",
       "raw": "Extreme fear",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "prev": {
-        "score": 13,
+        "score": 12,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-28"
+        "date": "2026-12-29"
       },
       "weekAgo": {
         "score": 9,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-12-22"
+        "date": "2026-12-23"
       },
       "monthAgo": {
-        "score": 9,
+        "score": 10,
         "label": "극단적 공포",
         "raw": "Extreme fear",
-        "date": "2026-11-29"
+        "date": "2026-11-30"
       },
       "yearlyHigh": {
         "score": 82,
@@ -626,10 +625,6 @@
         "date": "2026-12-05"
       },
       "last7": [
-        {
-          "date": "2026-12-23",
-          "score": 9
-        },
         {
           "date": "2026-12-24",
           "score": 11
@@ -652,83 +647,86 @@
         },
         {
           "date": "2026-12-29",
+          "score": 12
+        },
+        {
+          "date": "2026-12-30",
           "score": 13
         }
       ],
       "source": "CoinMarketCap",
-      "change": 0
+      "change": 1
     },
     "alternative": {
-      "score": 12,
+      "score": 10,
       "label": "극단적 공포",
       "raw": "Extreme Fear",
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "prev": {
-        "score": 13,
+        "score": 12,
         "label": "극단적 공포",
         "raw": "Extreme Fear",
-        "date": "2026-12-28"
+        "date": "2026-12-29"
       },
       "source": "Alternative.me",
-      "change": -1
+      "change": -2
     }
   },
   "dvol": {
-    "date": "2026-12-29",
-    "close": 59.9,
-    "chg7Pct": -10.2,
+    "date": "2026-12-30",
+    "close": 58.8,
+    "chg7Pct": -8.1,
     "chg7From": {
-      "date": "2026-12-22",
-      "close": 66.8
+      "date": "2026-12-23",
+      "close": 63.9
     },
-    "pctile1y": 92.6,
-    "pctileAll": 61.5,
+    "pctile1y": 91.5,
+    "pctileAll": 59.1,
     "zone": "보통",
     "zoneLevel": 3,
     "zoneKey": "normal",
     "zoneRange": "45~65",
     "zoneScale": "매우 낮음 <40 / 낮음 40~45 / 보통 45~65 / 높음 65~80 / 극단 ≥80",
-    "prevDate": "2026-12-28",
-    "prevClose": 60.7,
-    "historyDays": 2107,
+    "prevDate": "2026-12-29",
+    "prevClose": 60.4,
+    "historyDays": 2108,
     "historyFrom": "2021-03-24",
     "yearHigh": 132.2,
     "yearLow": 33.6,
     "source": "Deribit BTC Volatility Index (DVOL, 1D)",
-    "updatedAt": "2026-12-29T07:32:46+00:00"
+    "updatedAt": "2026-12-30T06:58:42+00:00"
   },
   "deltaPrice": {
-    "date": "2026-12-27",
-    "deltaPrice": 36467.84,
-    "realizedPrice": 49420.63,
-    "avgRealizedPrice": 12952.79,
-    "realizedCap": 994339348361.62,
-    "deltaCap": 733730201672.7,
+    "date": "2026-12-29",
+    "deltaPrice": 36330.43,
+    "realizedPrice": 49295.32,
+    "avgRealizedPrice": 12964.89,
+    "realizedCap": 991818068691.91,
+    "deltaCap": 730965460904.53,
     "supply": 20119925.0,
-    "days": 6007,
+    "days": 6009,
     "avgFrom": "2010-07-18",
     "definition": "Delta Price = Realized Price − AVG(Realized Price) · AVG = 2010-07-18 이후 일별 실현가격 누적 평균 (BGeometrics 변형)",
     "realizedDefinition": "Realized Price = 실현시총액 ÷ 유통량 (온체인 평균 매수단가)",
-    "source": "실현가격 Explore21 (CC BY 4.0) · 유통량 Blockchain.com",
-    "carriedOver": true
+    "source": "실현가격 Explore21 (CC BY 4.0) · 유통량 Blockchain.com"
   },
   "funding": {
-    "date": "2026-12-29",
-    "last8hPct": 0.0044,
-    "dailyPct": 0.0109,
-    "pctile90d": 49.3,
-    "chg7": 0.0785,
+    "date": "2026-12-30",
+    "last8hPct": 0.0061,
+    "dailyPct": 0.013,
+    "pctile90d": 57.4,
+    "chg7": 0.0738,
     "zone": "중립",
     "zoneLevel": 3,
     "zoneKey": "neutral",
     "zoneRange": "+0.008~",
     "zoneScale": "극단 롱과열 ≥+0.134 / 롱과열 +0.030~0.134 / 중립 +0.008~0.030 / 숏 우위 −0.010~+0.008 / 항복·바닥 <−0.010 (%/일)",
     "bandNote": "구간 경계 = 2020~ Binance 8h 펀딩 일 합계 분포 정적 분위수 (p5 −0.010 / p25 +0.008 / p50 +0.022 / p75 +0.030 / p95 +0.134 %/일)",
-    "oiUsd": 5798143189.0,
-    "oiChg7Pct": 10.3,
-    "lsr": 1.65,
+    "oiUsd": 5793403533.0,
+    "oiChg7Pct": 4.3,
+    "lsr": 1.71,
     "lsrBasis": "계좌 롱/숏 비율 (5분 값 일 평균)",
-    "oiDate": "2026-12-28",
+    "oiDate": "2026-12-29",
     "oiHistory": [
       {
         "date": "2026-11-26",
@@ -861,13 +859,17 @@
       {
         "date": "2026-12-28",
         "oiUsd": 5798143189.0
+      },
+      {
+        "date": "2026-12-29",
+        "oiUsd": 5793403533.0
       }
     ],
-    "historyDays": 293,
+    "historyDays": 296,
     "historyFrom": "2026-09-22",
     "source": "OKX 8h 펀딩 · Binance OI/L/S",
-    "updatedAt": "2026-12-29T07:32:57+00:00",
-    "current8hPct": 0.0016,
-    "nextFundingAt": "2026-12-29T08:00:00+00:00"
+    "updatedAt": "2026-12-30T06:58:58+00:00",
+    "current8hPct": 0.0046,
+    "nextFundingAt": "2026-12-30T08:00:00+00:00"
   }
 }
