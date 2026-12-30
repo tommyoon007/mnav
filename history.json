@@ -1863,5 +1863,20 @@
     "fdso": 459.554,
     "capitalDataSource": "Strategy.com API",
     "capitalDataDate": "2026-12-28"
+  },
+  {
+    "date": "2026-12-30",
+    "timestamp": "2026-12-30T04:21:05.260036+00:00",
+    "btc": 47987.34,
+    "mstr": 62.61,
+    "btcValueUsd": 41029175700.0,
+    "grossBpsUsd": 89.2804,
+    "netBpsUsd": 61.1532,
+    "btcPerShare": 0.0018604995,
+    "mnav": 1.0238,
+    "adso": 485.166,
+    "fdso": 459.554,
+    "capitalDataSource": "Strategy.com API",
+    "capitalDataDate": "2026-12-28"
   }
 ]
