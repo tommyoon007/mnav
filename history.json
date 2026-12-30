@@ -1866,17 +1866,17 @@
   },
   {
     "date": "2026-12-30",
-    "timestamp": "2026-12-30T13:28:02.242589+00:00",
-    "btc": 48531.05,
-    "mstr": 62.61,
-    "btcValueUsd": 41494047750.0,
-    "grossBpsUsd": 90.2918,
-    "netBpsUsd": 62.1646,
-    "btcPerShare": 0.0018604955,
-    "mnav": 1.0072,
+    "timestamp": "2026-12-30T20:59:10.117345+00:00",
+    "btc": 48208.52,
+    "mstr": 62.46,
+    "btcValueUsd": 41218284600.0,
+    "grossBpsUsd": 89.6919,
+    "netBpsUsd": 61.5647,
+    "btcPerShare": 0.0018604995,
+    "mnav": 1.0145,
     "adso": 485.166,
-    "fdso": 459.555,
-    "capitalDataSource": "Strategy.com API + SEC 8-K",
+    "fdso": 459.554,
+    "capitalDataSource": "Strategy.com API",
     "capitalDataDate": "2026-12-28"
   }
 ]
