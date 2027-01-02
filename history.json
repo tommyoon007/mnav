@@ -1911,17 +1911,17 @@
   },
   {
     "date": "2027-01-02",
-    "timestamp": "2027-01-02T01:46:06.560511+00:00",
-    "btc": 47151.89,
+    "timestamp": "2027-01-02T09:46:53.967529+00:00",
+    "btc": 46952.04,
     "mstr": 64.1,
-    "btcValueUsd": 40314865950.0,
-    "grossBpsUsd": 87.7259,
-    "netBpsUsd": 59.5987,
-    "btcPerShare": 0.0018604955,
-    "mnav": 1.0755,
+    "btcValueUsd": 40143994200.0,
+    "grossBpsUsd": 87.3542,
+    "netBpsUsd": 59.227,
+    "btcPerShare": 0.0018604995,
+    "mnav": 1.0823,
     "adso": 485.166,
-    "fdso": 459.555,
-    "capitalDataSource": "Strategy.com API",
+    "fdso": 459.554,
+    "capitalDataSource": "Strategy.com API + SEC 8-K",
     "capitalDataDate": "2026-12-28"
   }
 ]
